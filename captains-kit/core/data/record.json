@@ -1,0 +1,243 @@
+{
+ "_about": "Other figures the kit quotes, each with n and source. A figure not in data/ is not quoted by the kit.",
+ "items": [
+  {
+   "id": "profit_paths",
+   "text": "0 of 8,773 distinct profit paths survived (1,946 testable, BH-FDR)",
+   "survived": 0,
+   "n": 8773,
+   "testable": 1946,
+   "source": [
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "research/shadow-2026-11-21/README.md",
+     "file_commit": "8b3840a",
+     "main_commit": "de42816",
+     "lines": "8",
+     "phrase": "8,773 distinct paths, of which the 1,946 testable ones"
+    },
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "research/README.md",
+     "file_commit": "748ca2c",
+     "main_commit": "7f53357",
+     "lines": "52",
+     "phrase": "frozen profit-path grammar v2 (8,773 paths, 1,946 testable)"
+    }
+   ],
+   "scope_note": "Research-phase result on Sep-Oct and Nov 1-18 scores. The pre-registered Nov 21-29 shadow grade of the same frozen grammar is pending (expected null) and is not quoted before Nov 30."
+  },
+  {
+   "id": "no_edge_census",
+   "text": "15,918 scored forecasts across 2,653 windows: no arm beat the fair price; AI-read arms Brier 0.195/0.207 vs fair 0.182",
+   "n": 15918,
+   "n_windows": 2653,
+   "source": [
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "knowledge/WISDOMS.md",
+     "file_commit": "81bd437",
+     "main_commit": "de42816",
+     "lines": "26-34",
+     "phrase": "15,918 scored forecasts (2,653 windows), no arm held an edge"
+    }
+   ]
+  },
+  {
+   "id": "sits_at_even",
+   "text": "after a dead open, ETH windows close up 50.0-50.5% (sits of 3-7 min, n=5,454 down to 2,033); after a late sit 49.4% (n=2,754); BTC 48.3-49.2% vs its 49.4% baseline",
+   "n": 2033,
+   "n_note": "smallest cell",
+   "source": [
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "research/sits-at-even.md",
+     "file_commit": "db94d38",
+     "main_commit": "de42816",
+     "lines": "13-20",
+     "phrase": "After a late sit: **49.4%** (n=2,754)"
+    }
+   ]
+  },
+  {
+   "id": "move_exhaustion",
+   "text": "ETH first-half range >0.8%: full range doubles 3.1%, travels >=0.25% further 29.9%",
+   "n": 422,
+   "basis": "ETH-USD Coinbase 1m; range in % of window open",
+   "source": [
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "research/move-exhaustion.md",
+     "file_commit": "3971deb",
+     "main_commit": "de42816",
+     "lines": "12-19",
+     "phrase": "| > 0.8% (> $18) | 422 | 10.2% | 3.1% | 29.9% |"
+    }
+   ]
+  },
+  {
+   "id": "spike_reversal",
+   "text": "one-minute move >0.45% (ETH; ~$10 at ETH ~$2,241): reverses first 55.2%, continues first 40.4%",
+   "n": 270,
+   "basis": "ETH-USD Coinbase 1m; a >0.45% one-minute move is ~$270 on BTC near $60,000, NOT $10",
+   "source": [
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "research/spike-continuation.md",
+     "file_commit": "8d41554",
+     "main_commit": "de42816",
+     "lines": "13-18",
+     "phrase": "| > 0.45% (> ~$10) | 270 | 40.4% | **55.2%** | 4.4% |"
+    }
+   ]
+  },
+  {
+   "id": "adverse_grind",
+   "text": "grind active on 54/225 = 24% of side-named final calls; flipped 8/54 = 14.8% vs calm 16/171 = 9.4% (~1 standard error: narration, not an effect)",
+   "n": 54,
+   "n_calm": 171,
+   "basis": "BTC archive, 225 windows Nov 18-21, candle close vs line",
+   "source": [
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "research/grind-narration-2026-11-20.md",
+     "file_commit": "2d9769e",
+     "main_commit": "de42816",
+     "lines": "8-24",
+     "phrase": "Grind active at the final call: 54 / 225 = 24% of side-named finals."
+    }
+   ]
+  },
+  {
+   "id": "split_rule",
+   "text": "taking half off at +10c has not beaten holding in coin-toss rounds (230 rounds since Nov 4)",
+   "n": 230,
+   "source": [
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "knowledge/WISDOMS.md",
+     "file_commit": "81bd437",
+     "main_commit": "de42816",
+     "lines": "104-112",
+     "phrase": "(230 rounds since Nov 4); selling at the bounce lost 6.27¢ vs"
+    },
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "research/archive-grade-2026-11-19.md",
+     "file_commit": "7b5fe58",
+     "main_commit": "74ca8d9",
+     "lines": "147-155",
+     "phrase": "coin-toss, ask ≤30¢, test (from Nov 4)**: n=285: split −2.81¢"
+    }
+   ],
+   "source_label": "source: Papers paired regrade, not yet in repo",
+   "paired_regrade": {
+    "figure": "test delta split-hold -1.76c [-4.51, +0.87], n_rounds=230 (285 reads, from Nov 4): not separable from holding",
+    "delta_cents": -1.76,
+    "ci95_cents": [
+     -4.51,
+     0.87
+    ],
+    "n_rounds": 230,
+    "n_observations": 285,
+    "share_of_resamples_below_zero_pct": 90.3,
+    "method": "per-observation delta = split - hold (= half of take-all - hold); round-block bootstrap over the rounds, B=20,000",
+    "source": [
+     {
+      "label": "source: Papers paired regrade, not yet in repo",
+      "path": "ITEM2-split.md (Papers' regrade; not in the repo)",
+      "sha256": "2feabde3ca5e0a2fb61d87aecf4c47387e24884ce820228b1818aa9ce7593907",
+      "cited_in": "PR #107",
+      "run": "2026-11-21 against main 8ef4ab13",
+      "approved_wording": "Joseph approved the 230-rounds channel wording on 2026-11-21 at 3:09 PM MST; the channel wording is unchanged here"
+     }
+    ]
+   },
+   "how_230_285_971_relate": {
+    "_about": "The same study counted two ways. n=285 and n=971 count side x checkpoint observations (a cheap side, ask <=30c, at one of the poster's checkpoints in a coin-toss round); 230 and 811 count distinct rounds.",
+    "test_from_nov4": {
+     "observations": 285,
+     "rounds": 230,
+     "split_cents": -2.81,
+     "hold_cents": -1.05,
+     "paired_delta_cents": -1.76
+    },
+    "train": {
+     "observations": 686,
+     "rounds": 581,
+     "paired_delta_cents": -3.29,
+     "ci95_cents": [
+      -4.95,
+      -1.62
+     ]
+    },
+    "full_in_sample": {
+     "observations": 971,
+     "rounds": 811,
+     "split_cents": -3.43,
+     "hold_cents": -0.59,
+     "paired_delta_cents": -2.84,
+     "ci95_cents": [
+      -4.29,
+      -1.42
+     ]
+    },
+    "note": "-2.81c (Joseph's earlier figure) is the split's own mean over the 285 test observations; the paired delta is that minus hold's -1.05c = -1.76c, with a CI from resampling the 230 rounds. 971 = 686 train + 285 test observations; 811 = 581 + 230 rounds. Only the test window is held back; train and full are in-sample."
+   }
+  },
+  {
+   "id": "cone_cold",
+   "text": "Cone coverage re-based 2026-11-24 on the full archive (2,326 cone-bearing posts): at +5 min the 50%/80% bands covered 48.8%/79.4% on book-collector spots (46.7%/77.0% on Coinbase closes) — near nominal; shipped constants k50=0.58/k80=1.19 stand (refit 0.575/1.174). The Nov 19 grade's 88/220 = 40.0% and 157/220 = 71.4% was the archive's first ~13 hours only.",
+   "n": 2326,
+   "source": [
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "research/cone-coverage-recompute-2026-11-24.md",
+     "file_commit": "56c58a0",
+     "main_commit": "56c58a0",
+     "lines": "1-17",
+     "phrase": "book spots +5m 48.8% / 79.4%"
+    },
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "research/archive-grade-2026-11-19.md",
+     "file_commit": "7b5fe58",
+     "main_commit": "de42816",
+     "lines": "38",
+     "phrase": "empirical (0.58/1.19)**: +5 50% 88/220 = 40.0%"
+    }
+   ]
+  },
+  {
+   "id": "market_closer_late",
+   "text": "late in a round, when the Kalshi mid and the channel estimate disagree, the market has been closer 'about 70%' (Nov 16 book study)",
+   "n": null,
+   "n_note": "UNSOURCED n: the study's data, exact rate and n were not recovered. Nearest local measurement is a different question: Kalshi mid vs settlement 168/251 = 66.9% (CI 61-72%). The pinned guide carried the claim until 2026-11-23, when the re-issue dropped it as unsourced — kept here as record, not for quoting. Papers' re-score landed 2026-11-26 (issue #172) CONFIRMED it unsourced; the rate clause was dropped from book.py, grade_posts.py and the harness in the re-score batch.",
+   "source": [
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "research/recovered-receipts-2026-11-19.md",
+     "file_commit": "00daac4",
+     "main_commit": "de42816",
+     "lines": "80-94",
+     "phrase": "The \"~70% late\" figure behind the 7left book-agreement rule"
+    }
+   ]
+  },
+  {
+   "id": "flow_bands",
+   "text": "flow bands measured zero signal beyond the read's own probability",
+   "n": 1183,
+   "source": [
+    {
+     "repo": "brianonbased-dev/fifteen-minute-ride",
+     "path": "knowledge/PATTERNS.md",
+     "file_commit": "72fe61f",
+     "main_commit": "de42816",
+     "lines": "103-112",
+     "phrase": "signal beyond the read's own probability (1,183 live graded"
+    }
+   ]
+  }
+ ]
+}

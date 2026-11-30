@@ -1,0 +1,30 @@
+{
+ "_about": "Kalshi fee arithmetic as the channel models it. Parameters of the market and the channel's accounting, not measured rates.",
+ "source": [
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "calls/engine/fees.py",
+   "file_commit": "45533a3",
+   "main_commit": "de42816",
+   "phrase": "FEE_RATE = 0.07"
+  },
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "calls/guide/HOW-WE-PLAY.md",
+   "file_commit": "fa6e160",
+   "main_commit": "06d225e",
+   "lines": "62",
+   "phrase": "at most about 1.75¢ on a 50¢ contract"
+  }
+ ],
+ "fee_rate": 0.07,
+ "fee_formula": "per order: ceil(0.07 * sum(contracts * P * (1-P)) * 100) / 100 dollars (Kalshi rounds up once per order); marginal per contract: 0.07*P*(1-P)",
+ "slippage_per_contract_dollars": 0.01,
+ "slippage_note": "modeled 1 cent per contract on each side (buy and sell); the channel's accounting, not a measured fill cost",
+ "sit_out_edge_dollars": 0.03,
+ "sit_out_note": "the channel's own action rule sits out when both sides' after-fee edge is under 3 cents",
+ "fee_trap_price": 0.99,
+ "fee_at_50c_dollars": 0.0175,
+ "n": null,
+ "n_note": "arithmetic, not a sample; no n applies"
+}

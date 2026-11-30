@@ -1,0 +1,135 @@
+{
+ "_about": "The glance-line tiers and their printed rates, with caveats. Held-out measurements (May 2 - Nov 16, 2026) as printed in the pinned guide, plus later audits.",
+ "source": [
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "calls/guide/HOW-WE-PLAY.md",
+   "file_commit": "fa6e160",
+   "main_commit": "06d225e",
+   "lines": "49-52",
+   "phrase": "LEADS held 86% (526 posts across 237 rounds)"
+  },
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "research/nov29-regrades-prereg-2026-11-21.md",
+   "file_commit": "4013247",
+   "main_commit": "de42816",
+   "lines": "60-70",
+   "phrase": "The printed rates (96.8%, n=1,266 at 7left; 93.3%, n=104 at 3min;"
+  },
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "research/bot-output-audit-2026-11-21/report.md",
+   "file_commit": "fd9e36d",
+   "main_commit": "de42816",
+   "lines": "46-54",
+   "phrase": "| LEADS (pooled) | 470 / 546 = 86.1% [82.9, 88.7] | 86% (:48) |"
+  },
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "calls/poster/forecast.py",
+   "file_commit": "aa83ec9",
+   "main_commit": "7f53357",
+   "lines": "48-51",
+   "phrase": "(57.1% [55.4, 58.8], n=4,000 — Papers regrade, issue #99)"
+  },
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "calls/poster/art.py",
+   "file_commit": "81bd437",
+   "main_commit": "218e7a9",
+   "lines": "188, 229-233",
+   "phrase": "93.3% (n=104) — RETIRED from print 2026-11-21 (#99)"
+  },
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "research/rescore-blast-radius-2026-11-22.md",
+   "file_commit": "fe664d7",
+   "main_commit": "218e7a9",
+   "lines": "105-115",
+   "phrase": "A5. Kit-only: STRONG 3min 93.3% (n=104)"
+  }
+ ],
+ "tiers": [
+  {
+   "tier": "STRONG",
+   "slot": "7left",
+   "rate_pct": 96.8,
+   "n": 1266,
+   "caveat": "Measured on the probability threshold (p>=0.97) alone. The live tier also passes chop and cushion gates; the gated tier's own rate has never been measured (live record cited is 7/9, too thin to quote as a rate). Re-measured at the Nov 30 gate. Treat as the tier's historical headline, not its live rate."
+  },
+  {
+   "tier": "STRONG",
+   "slot": "3min",
+   "rate_pct": 93.3,
+   "n": 104,
+   "caveat": "Same p>=0.97-alone basis; source calls it thin. Retired from print on Nov 21: the engine and the pinned guide no longer quote it. Kept here as record, not re-scored.",
+   "retired_from_print": {
+    "date": "2026-11-21",
+    "label": "retired from print on Nov 21; the channel no longer quotes it",
+    "source": "PR #107 (issue #99, commit 81bd437, merged 2026-11-21 16:28 MST): calls/poster/art.py:188 and :229-233 drop 3min from STRONG_KIND_STATS because the rate 'does not hold on the fuller record'; calls/guide/HOW-WE-PLAY.md and calls/poster/forecast.py drop the 3-min figure in the same commit",
+    "final_handling": "decided by the Nov 25 re-score (Harbor's correction checklist, research/rescore-blast-radius-2026-11-22.md row A5); the re-score landed 2026-11-26 (summary on issue #172) and confirmed the retirement as the final handling — the kit keeps the record, labeled retired, and does not quote it as a live rate"
+   }
+  },
+  {
+   "tier": "OVER/UNDER",
+   "slot": "3min",
+   "rate_pct": 90.3,
+   "n": 299
+  },
+  {
+   "tier": "OVER/UNDER",
+   "slot": "7left",
+   "rate_pct": 93.2,
+   "n": 2847
+  },
+  {
+   "tier": "LEADS",
+   "slot": "pooled",
+   "rate_pct": 86.0,
+   "n": 526,
+   "n_windows": 237,
+   "audit_recheck": {
+    "rate_pct": 86.1,
+    "hits": 470,
+    "n": 546,
+    "period": "Nov 18-21 archive",
+    "ci95": [
+     82.9,
+     88.7
+    ]
+   },
+   "per_slot_in_sample": {
+    "3min": [
+     64,
+     92
+    ],
+    "10left": [
+     99,
+     122
+    ],
+    "7left": [
+     95,
+     108
+    ],
+    "2left": [
+     192,
+     199
+    ]
+   },
+   "caveat": "Per-slot figures are in-sample history (hits, n); 3min LEADS is far weaker (69.6%, n=92) and is describe-only since Nov 20."
+  },
+  {
+   "tier": "COIN TOSS (shaded)",
+   "slot": "any",
+   "rate_pct": 57.1,
+   "n": 4000,
+   "ci95": [
+    55.4,
+    58.8
+   ],
+   "population": "near-line (|z|<0.5) rounds; the slightly-ahead side",
+   "caveat": "The label covers a broader set than the population it was measured on: Nov 18-21 shaded tosses won 386/617 = 62.6%, and 433 rows labeled COIN TOSS with engine p>=0.60 held 69.3%. Label scope is graded in shadow Nov 22-29 and decided Nov 30."
+  }
+ ]
+}

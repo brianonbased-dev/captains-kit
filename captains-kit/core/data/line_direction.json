@@ -1,0 +1,297 @@
+{
+ "_about": "P(the window settles on the side it is on now, measured against the Kalshi strike), by minutes left and |spot - strike| / strike in %. Not a forecast; a track record.",
+ "basis": {
+  "label": "basis: Kalshi strike (the line)",
+  "asset": "BTC (KXBTC15M); no ETH rounds exist in the repo archive",
+  "distance": "|Coinbase spot at the post - Kalshi floor_strike| / floor_strike, in %",
+  "settlement": "official: sign(next round's strike - this strike); the next strike is the same 60-second BRTI average that settles this round (identity verified on calls/engine/tables/kalshi-rounds.json)",
+  "price_path": "the poster's archived rows at its four marks (3min, 10left, 7left, 2left), not a minute-by-minute path; rows are the marks the channel posts at",
+  "rounds": 329,
+  "period_mst_round_close": [
+   "2026-11-18T11:00:00-07:00",
+   "2026-11-21T23:30:00-07:00"
+  ],
+  "cutoff": "only rounds closing before 2026-11-22 00:00 MST (Nov 22-29 frozen)"
+ },
+ "asset": "BTC",
+ "source": [
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "research/line-direction-2026-11-22/table.json",
+   "file_commit": "c016c09",
+   "main_commit": "74ca8d9",
+   "phrase": "basis: Kalshi strike (the line)"
+  },
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "research/line-direction-2026-11-22/README.md",
+   "file_commit": "c016c09",
+   "main_commit": "74ca8d9",
+   "phrase": "**Basis: Kalshi strike (the line).**"
+  }
+ ],
+ "distance_bands_pct": [
+  [
+   0.0,
+   0.05
+  ],
+  [
+   0.05,
+   0.1
+  ],
+  [
+   0.1,
+   0.25
+  ],
+  [
+   0.25,
+   0.5
+  ],
+  [
+   0.5,
+   0.75
+  ],
+  [
+   0.75,
+   1.25
+  ]
+ ],
+ "n_min": 30,
+ "n_min_note": "cells with n < 30 return null: too few to quote",
+ "ci_note": "ci95_pct is a Wilson 95% interval on the cell's own rounds; each cell is one row per round, but the four marks reuse the same rounds, so rows are not independent of each other",
+ "rows": {
+  "12": {
+   "mark": "3min",
+   "minutes_left_median": 11.93,
+   "cells": [
+    {
+     "hold_pct": 61.8,
+     "n": 89,
+     "held": 55,
+     "ci95_pct": [
+      51.4,
+      71.2
+     ]
+    },
+    {
+     "hold_pct": 61.4,
+     "n": 57,
+     "held": 35,
+     "ci95_pct": [
+      48.4,
+      72.9
+     ]
+    },
+    {
+     "hold_pct": 62.4,
+     "n": 117,
+     "held": 73,
+     "ci95_pct": [
+      53.4,
+      70.6
+     ]
+    },
+    {
+     "hold_pct": 79.6,
+     "n": 49,
+     "held": 39,
+     "ci95_pct": [
+      66.4,
+      88.5
+     ]
+    },
+    {
+     "hold_pct": null,
+     "n": 9,
+     "note": "too few to quote"
+    },
+    {
+     "hold_pct": null,
+     "n": 5,
+     "note": "too few to quote"
+    }
+   ],
+   "beyond_last_band": 1
+  },
+  "10": {
+   "mark": "10left",
+   "minutes_left_median": 9.93,
+   "cells": [
+    {
+     "hold_pct": 47.9,
+     "n": 73,
+     "held": 35,
+     "ci95_pct": [
+      36.9,
+      59.2
+     ]
+    },
+    {
+     "hold_pct": 55.2,
+     "n": 67,
+     "held": 37,
+     "ci95_pct": [
+      43.4,
+      66.5
+     ]
+    },
+    {
+     "hold_pct": 67.9,
+     "n": 109,
+     "held": 74,
+     "ci95_pct": [
+      58.6,
+      75.9
+     ]
+    },
+    {
+     "hold_pct": 90.9,
+     "n": 55,
+     "held": 50,
+     "ci95_pct": [
+      80.4,
+      96.1
+     ]
+    },
+    {
+     "hold_pct": null,
+     "n": 13,
+     "note": "too few to quote"
+    },
+    {
+     "hold_pct": null,
+     "n": 7,
+     "note": "too few to quote"
+    }
+   ],
+   "beyond_last_band": 2
+  },
+  "7": {
+   "mark": "7left",
+   "minutes_left_median": 6.93,
+   "cells": [
+    {
+     "hold_pct": 58.5,
+     "n": 65,
+     "held": 38,
+     "ci95_pct": [
+      46.3,
+      69.6
+     ]
+    },
+    {
+     "hold_pct": 72.4,
+     "n": 58,
+     "held": 42,
+     "ci95_pct": [
+      59.8,
+      82.2
+     ]
+    },
+    {
+     "hold_pct": 80.7,
+     "n": 109,
+     "held": 88,
+     "ci95_pct": [
+      72.3,
+      87.0
+     ]
+    },
+    {
+     "hold_pct": 94.3,
+     "n": 70,
+     "held": 66,
+     "ci95_pct": [
+      86.2,
+      97.8
+     ]
+    },
+    {
+     "hold_pct": null,
+     "n": 19,
+     "note": "too few to quote"
+    },
+    {
+     "hold_pct": null,
+     "n": 5,
+     "note": "too few to quote"
+    }
+   ],
+   "beyond_last_band": 3
+  },
+  "2": {
+   "mark": "2left",
+   "minutes_left_median": 1.94,
+   "cells": [
+    {
+     "hold_pct": 73.3,
+     "n": 60,
+     "held": 44,
+     "ci95_pct": [
+      61.0,
+      82.9
+     ]
+    },
+    {
+     "hold_pct": 87.5,
+     "n": 56,
+     "held": 49,
+     "ci95_pct": [
+      76.4,
+      93.8
+     ]
+    },
+    {
+     "hold_pct": 94.1,
+     "n": 102,
+     "held": 96,
+     "ci95_pct": [
+      87.8,
+      97.3
+     ]
+    },
+    {
+     "hold_pct": 100.0,
+     "n": 66,
+     "held": 66,
+     "ci95_pct": [
+      94.5,
+      100.0
+     ]
+    },
+    {
+     "hold_pct": 100.0,
+     "n": 30,
+     "held": 30,
+     "ci95_pct": [
+      88.6,
+      100.0
+     ]
+    },
+    {
+     "hold_pct": null,
+     "n": 11,
+     "note": "too few to quote"
+    }
+   ],
+   "beyond_last_band": 4
+  }
+ },
+ "ties_excluded": 0,
+ "cross_check_profit_shadow": {
+  "agree": 51,
+  "disagree": 0
+ },
+ "settlement_identity_check": {
+  "kalshi_rounds_pairs_agree": 731,
+  "disagree": 0,
+  "no_pair": 9
+ },
+ "missing": [
+  "no minute-by-minute price path for any round with a known Kalshi strike (Coinbase 1m caches end 2026-10-30; kalshi-rounds.json Nov 8-16 has no spot path)",
+  "rows are only the poster's marks (the keys of rows); no row between marks",
+  "no ETH Kalshi rounds in the repo: BTC only",
+  "four days of rounds (Nov 18-21)"
+ ],
+ "frozen": "built only from rounds closing before 2026-11-22 00:00 MST; Nov 22-29 is frozen until Nov 30"
+}

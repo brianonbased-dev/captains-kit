@@ -1,0 +1,300 @@
+{
+ "_about": "P(flip): how often a 15-minute window still closes on the other side of its window OPEN, by minutes left and distance from the open.",
+ "basis": {
+  "asset": "ETH-USD",
+  "candles": "Coinbase 1-minute",
+  "reference": "distance from the window's Coinbase open price, as % of price (NOT the Kalshi line, NOT BTC)",
+  "windows": 17424,
+  "period": "2026-05-02 to 2026-10-30",
+  "settlement_proxy": "window close vs window open on Coinbase candles (not the 60s BRTI average)"
+ },
+ "eth_only": true,
+ "pooled": false,
+ "btc_note": "No cell in this grid is a BTC measurement. research/distance-from-even.md measured the same law in BTC (17,427 windows) with near-identical curves; only its 3-minutes-left row is published per asset (see btc_cross_check).",
+ "source": [
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "research/flip-table.md",
+   "file_commit": "5aea042",
+   "main_commit": "6fdc013",
+   "lines": "9-31",
+   "phrase": "| 12 | 37.4% (n=12,441) | 23.4% (n=3,969)"
+  },
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "research/distance-from-even.md",
+   "file_commit": "0b96bde",
+   "main_commit": "de42816",
+   "lines": "15-27",
+   "phrase": "| 0.25–0.50% | **0.7%** | **0.7%** | 2.6% |"
+  }
+ ],
+ "distance_bands_pct": [
+  [
+   0,
+   0.1
+  ],
+  [
+   0.1,
+   0.25
+  ],
+  [
+   0.25,
+   0.5
+  ],
+  [
+   0.5,
+   0.75
+  ],
+  [
+   0.75,
+   1.25
+  ]
+ ],
+ "n_floor": 100,
+ "n_floor_note": "Per the source, cells with n<100 are not read (null here). Every quoted cell carries its exact n, printed in the source (research/flip-table.md; per-cell counts landed 2026-11-22, PR #153).",
+ "rows": {
+  "14": [
+   [
+    42.0,
+    15130
+   ],
+   [
+    30.1,
+    1906
+   ],
+   [
+    19.5,
+    215
+   ],
+   null,
+   null
+  ],
+  "13": [
+   [
+    39.9,
+    13573
+   ],
+   [
+    25.8,
+    3148
+   ],
+   [
+    15.3,
+    524
+   ],
+   null,
+   null
+  ],
+  "12": [
+   [
+    37.4,
+    12441
+   ],
+   [
+    23.4,
+    3969
+   ],
+   [
+    13.7,
+    798
+   ],
+   [
+    12.4,
+    121
+   ],
+   null
+  ],
+  "10": [
+   [
+    35.9,
+    11009
+   ],
+   [
+    18.7,
+    4843
+   ],
+   [
+    10.9,
+    1247
+   ],
+   [
+    2.7,
+    187
+   ],
+   null
+  ],
+  "8": [
+   [
+    32.5,
+    10050
+   ],
+   [
+    14.1,
+    5249
+   ],
+   [
+    6.3,
+    1648
+   ],
+   [
+    2.6,
+    302
+   ],
+   [
+    0.9,
+    114
+   ]
+  ],
+  "5": [
+   [
+    27.7,
+    9076
+   ],
+   [
+    8.3,
+    5623
+   ],
+   [
+    2.8,
+    2049
+   ],
+   [
+    0.2,
+    400
+   ],
+   [
+    0.0,
+    181
+   ]
+  ],
+  "3": [
+   [
+    23.0,
+    8619
+   ],
+   [
+    4.2,
+    5751
+   ],
+   [
+    0.7,
+    2301
+   ],
+   [
+    0.4,
+    457
+   ],
+   [
+    0.0,
+    205
+   ]
+  ],
+  "2": [
+   [
+    19.0,
+    8392
+   ],
+   [
+    2.2,
+    5809
+   ],
+   [
+    0.3,
+    2386
+   ],
+   [
+    0.0,
+    495
+   ],
+   [
+    0.4,
+    249
+   ]
+  ],
+  "1": [
+   [
+    13.5,
+    8317
+   ],
+   [
+    0.7,
+    5809
+   ],
+   [
+    0.1,
+    2391
+   ],
+   [
+    0.0,
+    550
+   ],
+   [
+    0.0,
+    245
+   ]
+  ]
+ },
+ "btc_cross_check": {
+  "minutes_left": 3,
+  "basis": "distance from window open, Coinbase 1m; ETH 17,424 / BTC 17,427 windows; per-cell n not printed except the ETH 0.25-0.50% cell (n=2,301)",
+  "bands_pct": [
+   [
+    0,
+    0.05
+   ],
+   [
+    0.05,
+    0.1
+   ],
+   [
+    0.1,
+    0.25
+   ],
+   [
+    0.25,
+    0.5
+   ],
+   [
+    0.5,
+    null
+   ]
+  ],
+  "ETH": [
+   31.7,
+   13.0,
+   4.2,
+   0.7,
+   0.4
+  ],
+  "BTC": [
+   29.6,
+   10.8,
+   3.4,
+   0.7,
+   0.3
+  ]
+ },
+ "early_color": {
+  "_about": "side price is on after minute m finishes opposite (same ETH corpus)",
+  "rows": {
+   "1": [
+    40.3,
+    17290
+   ],
+   "3": [
+    32.9,
+    17365
+   ],
+   "5": [
+    28.8,
+    17373
+   ],
+   "7": [
+    23.7,
+    17390
+   ]
+  },
+  "n_note": "[rate_pct, n] per row; every row's n printed in research/flip-table.md addendum since PR #153 (minutes 3/5/7 filled in 2026-11-22)"
+ }
+}

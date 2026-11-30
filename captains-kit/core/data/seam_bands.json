@@ -1,0 +1,133 @@
+{
+ "_about": "Next window's Over rate by how far the PREVIOUS window closed from its own Coinbase open.",
+ "basis": {
+  "assets": "BTC+ETH pooled",
+  "candles": "Coinbase 1-minute, May-Oct 2026",
+  "reference": "prior close vs prior window's own Coinbase open; next settles Over iff its close > its own Coinbase open (NOT the Kalshi line)",
+  "pairs_pooled": 34814,
+  "pairs_btc": 17410,
+  "pairs_eth": 17404
+ },
+ "eth_only": false,
+ "pooled": true,
+ "source": [
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "research/next-round-outlook-2026-11-20.md",
+   "file_commit": "e25ec51",
+   "main_commit": "e92ed95",
+   "lines": "1-30",
+   "phrase": "BTC 17,427 windows / 17,410 consecutive pairs; ETH 17,424 / 17,404. Pooled 34,814 pairs."
+  },
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "knowledge/PATTERNS.md",
+   "file_commit": "72fe61f",
+   "main_commit": "de42816",
+   "lines": "42-49",
+   "phrase": "a close ≤−0.5% → next round Over"
+  }
+ ],
+ "bands": [
+  {
+   "band_pct": [
+    null,
+    -0.5
+   ],
+   "label": "<= -0.50%",
+   "pooled_over_pct": 57.0,
+   "n": 702,
+   "btc_over_pct": 56.6,
+   "eth_over_pct": 57.1,
+   "btc_n": 226,
+   "eth_n": 476
+  },
+  {
+   "band_pct": [
+    -0.5,
+    -0.25
+   ],
+   "label": "-0.50..-0.25%",
+   "pooled_over_pct": 54.4,
+   "n": 2093,
+   "btc_over_pct": 53.9,
+   "eth_over_pct": 54.7,
+   "btc_n": 907,
+   "eth_n": 1186
+  },
+  {
+   "band_pct": [
+    -0.25,
+    -0.1
+   ],
+   "label": "-0.25..-0.10%",
+   "pooled_over_pct": 52.1,
+   "n": 5622,
+   "btc_over_pct": 52.1,
+   "eth_over_pct": 52.0,
+   "btc_n": 2699,
+   "eth_n": 2923,
+   "btc_recompute_note": {
+    "text": "source discloses a recompute reading 52.2% (same n=2,699) against the printed 52.1%; the kit carries the printed figure",
+    "recompute_over_pct": 52.2
+   }
+  },
+  {
+   "band_pct": [
+    -0.1,
+    0.1
+   ],
+   "label": "-0.10..+0.10%",
+   "pooled_over_pct": 48.8,
+   "n": 18026,
+   "btc_over_pct": 48.9,
+   "eth_over_pct": 48.8,
+   "coin_flip": true,
+   "btc_n": 9804,
+   "eth_n": 8222
+  },
+  {
+   "band_pct": [
+    0.1,
+    0.25
+   ],
+   "label": "+0.10..+0.25%",
+   "pooled_over_pct": 47.6,
+   "n": 5514,
+   "btc_over_pct": 46.9,
+   "eth_over_pct": 48.2,
+   "btc_n": 2633,
+   "eth_n": 2881
+  },
+  {
+   "band_pct": [
+    0.25,
+    0.5
+   ],
+   "label": "+0.25..+0.50%",
+   "pooled_over_pct": 47.0,
+   "n": 2152,
+   "btc_over_pct": 47.1,
+   "eth_over_pct": 46.9,
+   "btc_n": 901,
+   "eth_n": 1251
+  },
+  {
+   "band_pct": [
+    0.5,
+    null
+   ],
+   "label": ">= +0.50%",
+   "pooled_over_pct": 48.1,
+   "n": 705,
+   "btc_over_pct": 50.0,
+   "eth_over_pct": 47.1,
+   "btc_coin_flip": true,
+   "note": "BTC alone is 50.0% (n=240): a coin flip. The older BTC claim (Under 57.4% after >=+0.5%) did not reproduce under any definition; source says print only rates that reproduce.",
+   "btc_n": 240,
+   "eth_n": 465
+  }
+ ],
+ "per_asset_n_note": "Per-asset per-band n is exact for every band (btc_n / eth_n, landed in the source 2026-11-22, PR #156); each band's btc_n + eth_n equals its pooled n.",
+ "share_stretched": "(702+705)/34,814 = ~4% of pairs sit in the two extreme bands"
+}

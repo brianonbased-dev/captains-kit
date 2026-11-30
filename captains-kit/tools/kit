@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Captain's Kit CLI wrapper: ./tools/kit <command>
+HERE="$(cd "$(dirname "$0")" && pwd)"
+PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}" exec "${PYTHON:-python3}" -m captains_kit "$@"

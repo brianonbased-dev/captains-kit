@@ -1,0 +1,24 @@
+---
+description: Captain's Kit for Brian's Calls (Kalshi 15-minute BTC/ETH Over/Under) - paper Logbook, fee math, flip/seam base rates. Apply when the user asks about a channel post, a window, fees, or the paper book.
+globs:
+alwaysApply: false
+---
+
+# Captain's Kit (Cursor rule)
+
+Start at `KIT/ONBOARDING.md`, then read `KIT/core/KIT.md`. `KIT` is `captains-kit/` in the fifteen-minute-ride repo.
+
+**Load token:** `ckit-load-cursor-9459e7a0`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family cursor --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
+
+**Tools:** add the server to `.cursor/mcp.json` (ONBOARDING step 3 JSON, under `mcpServers`). The agent then sees `fee`, `flip_lookup` (basis: Coinbase open), `line_lookup` (basis: Kalshi strike), `seam_lookup`, `logbook_append`, `logbook_read`, `journal_note`, `conditions`, `number_audit`, `xlate` and `kit_doctor`. Price given as a multiple (9x), or as a move between multiples? Call `xlate` (`kit xlate '9x to 4x'`) — don't do the conversion yourself. A falling multiple means the contract gained value. Without MCP, run `KIT/tools/kit <command>` in the terminal. For the line-basis hold rate: `kit flip <minutes_left> <distance_pct> --basis line` (e.g. `kit flip 2 0.15 --basis line`).
+
+**Where Cursor goes deeper:**
+- `@`-reference `core/reference/*.md` and `core/data/*.json` directly in chat. They are plain files.
+- Background or cloud agents can run `python3 -m pytest -q` in `KIT/tools` and `kit doctor` on every kit change.
+- `kit audit <file>` works as a pre-commit check on any report the agent drafts.
+
+**Rules:** conditions and track records, never directives to the human. No urgency, no profit promises (0 of 8,773 profit paths survived; edges near coin-flip). Quote no rate with n under 30, and name the basis of every number. Paper only. Journal before settlement. The Logbook stays local.
+
+## The chart
+
+Cursor can open image files from the workspace. Have the post's chart saved into the workspace — from the channel post, or from the archive's daily charts tar once that lands (Nov 30 batch) — and view it there, working the visual pass in `core/reference/reading-a-post.md` (The chart). If no image can reach you, work the numbers and say so in the read's note; never describe a chart you did not see.

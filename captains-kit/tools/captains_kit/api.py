@@ -1,0 +1,66 @@
+"""One tool registry shared by the MCP server and the CLI."""
+from . import audit, logbook, market, record, units
+
+TOOLS = {
+    "fee": {
+        "description": "Kalshi fee + 1c modeled slippage for buying `contracts` at `price` (whole cents 1-100 — 1 is 1c, 100 is the $1.00 trap price and returns its arithmetic — or dollars under 1, sub-cent ok): all-in cost, net if it wins, break-even exit, payout multiple, 99c trap flag. Arithmetic only.",
+        "schema": {"type": "object", "properties": {"price": {"type": "number"}, "contracts": {"type": "integer", "minimum": 1, "default": 1}}, "required": ["price"]},
+        "fn": lambda a: record.fee(a["price"], a.get("contracts", 1)),
+    },
+    "xlate": {
+        "description": "Translate between the human unit (payout multiple, what Coinbase/Kalshi display: '9x') and the machine unit (price in cents). Give text to parse ('9x', '11c', '$0.11', or a move like 'bought at 9x then jumped to 4x') or a bare multiple / cents value. A move returns both prices, the value change %, the direction in words, and a plain sentence to quote — a falling multiple means the contract GAINED value; never guess the direction. Arithmetic only.",
+        "schema": {"type": "object", "properties": {"text": {"type": "string"}, "multiple": {"type": "number"}, "cents": {"type": "number"}}},
+        "fn": lambda a: units.xlate(a),
+    },
+    "flip_lookup": {
+        "description": "P(flip) from the ETH flip grid, basis: Coinbase open (distance from the Coinbase window OPEN, not the Kalshi line) by minutes left and |distance| %. The grid measures ETH: returns rate, n (or the source's n>=100 floor), basis_label and asset_measured=ETH. asset defaults to ETH; asking BTC adds an asked-asset note and, at the 3-minute row, the labeled BTC cross-check for comparison. For the Kalshi-strike basis use line_lookup.",
+        "schema": {"type": "object", "properties": {"minutes_left": {"type": "number"}, "distance_pct": {"type": "number"}, "asset": {"type": "string", "enum": ["BTC", "ETH"], "default": "ETH"}}, "required": ["minutes_left", "distance_pct"]},
+        "fn": lambda a: record.flip_lookup(a["minutes_left"], a["distance_pct"], a.get("asset", "ETH")),
+    },
+    "line_lookup": {
+        "description": "P(the round settles on the side it is on now), basis: Kalshi strike (the line). BTC only, 329 rounds Nov 18-21 closing before 2026-11-22 00:00 MST, rows at the poster's marks (12, 10, 7, 2 min left). distance_pct = |spot - strike| / strike * 100. Returns hold_pct, n, ci95_pct, basis_label; null with 'too few to quote' when n<30.",
+        "schema": {"type": "object", "properties": {"minutes_left": {"type": "number"}, "distance_pct": {"type": "number"}, "asset": {"type": "string", "enum": ["BTC", "ETH"], "default": "BTC"}}, "required": ["minutes_left", "distance_pct"]},
+        "fn": lambda a: record.line_lookup(a["minutes_left"], a["distance_pct"], a.get("asset", "BTC")),
+    },
+    "seam_lookup": {
+        "description": "Next window's Over rate by how far the previous window closed from its own Coinbase open (signed %). Pooled BTC+ETH with exact n by default; asset=BTC/ETH gives per-asset rates with exact per-asset n.",
+        "schema": {"type": "object", "properties": {"prev_close_pct": {"type": "number"}, "asset": {"type": "string", "enum": ["pooled", "BTC", "ETH"], "default": "pooled"}}, "required": ["prev_close_pct"]},
+        "fn": lambda a: record.seam_lookup(a["prev_close_pct"], a.get("asset", "pooled")),
+    },
+    "logbook_append": {
+        "description": "Append to the local paper Logbook. type=read (pre-settlement journal: ticker, close_time, side over|under|sit_out, read, mindset_note, entry_ask if over/under, optional p_over, market_p_over, base_rates_used, contracts) is refused at/after close_time; type=settle (ticker, outcome) is refused before it; type=setup (setup{}, reason); type=note (text). The tool stamps time itself. Author tag: a setup carrying agent='family:name' (e.g. 'muse:Harbor') stamps it onto read/settle rows from then on; a row may carry its own agent instead; rows without one grade as unattributed. A read may also carry visual_note — the harness §4.7 chart note, written before settlement; if no chart reached you, the note says so ('no image reached me'). Keys a read or settle does not consume are echoed back as ignored_keys, never silently dropped.",
+        "schema": {"type": "object", "properties": {"entry": {"type": "object"}, "logbook_dir": {"type": "string"}}, "required": ["entry"]},
+        "fn": lambda a: logbook.append(a["entry"], a.get("logbook_dir")),
+    },
+    "logbook_read": {
+        "description": "Read the local Logbook: setup parameters, current paper bankroll, P&L, fees, sit-outs, Brier vs market on the same rows, hash-chain check, and the last N entries.",
+        "schema": {"type": "object", "properties": {"last": {"type": "integer", "default": 50}, "logbook_dir": {"type": "string"}}},
+        "fn": lambda a: logbook.read(a.get("logbook_dir"), a.get("last", 50)),
+    },
+    "journal_note": {
+        "description": "Write a timestamped mindset note to the Logbook. If close_time is given and has passed, the note is marked post_settlement (a story, not a journal).",
+        "schema": {"type": "object", "properties": {"text": {"type": "string"}, "ticker": {"type": "string"}, "close_time": {"type": "string"}, "logbook_dir": {"type": "string"}}, "required": ["text"]},
+        "fn": lambda a: logbook.journal_note(a["text"], a.get("ticker"), a.get("close_time"), a.get("logbook_dir")),
+    },
+    "conditions": {
+        "description": "Read-only snapshot of a Kalshi 15-minute window (BTC, ETH, a series like KXBTC15M, or a market ticker): line, Coinbase spot, distance, minutes left, asks with fee math, Coinbase window open, flip lookup (basis: Coinbase open), line lookup (basis: Kalshi strike), weather flags. Public APIs, no keys, no orders.",
+        "schema": {"type": "object", "properties": {"ticker": {"type": "string", "default": "BTC"}}},
+        "fn": lambda a: market.conditions(a.get("ticker", "BTC")),
+    },
+    "number_audit": {
+        "description": "Check that every percentage and n= in a text traces to the kit's data files. Returns unmatched numbers to fix or source.",
+        "schema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]},
+        "fn": lambda a: audit.number_audit(a["text"]),
+    },
+    "kit_doctor": {
+        "description": "Verify each onboarding step (kit found, install, tool server, adapter loaded (proven by its Load token), data + network, first paper read, self-check) and return pass/fail with a fix hint per step.",
+        "schema": {"type": "object", "properties": {"family": {"type": "string", "enum": list(__import__("captains_kit.doctor", fromlist=["FAMILIES"]).FAMILIES)}, "logbook_dir": {"type": "string"}, "offline": {"type": "boolean", "default": False}, "loaded_token": {"type": "string", "description": "the Load token printed in the adapter you loaded"}}},
+        "fn": lambda a: __import__("captains_kit.doctor", fromlist=["run"]).run(a.get("family"), a.get("logbook_dir"), a.get("offline", False), check_server=False, loaded_token=a.get("loaded_token")),
+    },
+}
+
+
+def call(name, args):
+    if name not in TOOLS:
+        raise KeyError(f"unknown tool {name}")
+    return TOOLS[name]["fn"](args or {})
