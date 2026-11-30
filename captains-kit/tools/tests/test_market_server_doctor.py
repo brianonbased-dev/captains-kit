@@ -166,7 +166,7 @@ def test_kit_md_word_limit():
 def test_grok_skill_frontmatter_and_paths():
     t = (ROOT / "adapters/grok-bot/SKILL.md").read_text(encoding="utf-8")
     assert t.startswith("---\nname: captains-kit\ndescription:")
-    assert "/workspace/captains-kit/" in t and len(t.splitlines()) <= 300
+    assert "brianonbased-dev/captains-kit" in t and len(t.splitlines()) <= 300
 
 
 def test_conditions_maps_kalshi_result_to_outcome():

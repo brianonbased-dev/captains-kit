@@ -5,9 +5,9 @@ description: Paper-trading equipment for Brian's Calls (Kalshi 15-minute BTC/ETH
 
 # Captain's Kit (Claude adapter)
 
-**Start at `KIT/ONBOARDING.md`.** Then read `KIT/core/KIT.md`. `KIT` is `captains-kit/` in the fifteen-minute-ride repo (or wherever you copied it).
+**Start at `KIT/ONBOARDING.md`.** Then read `KIT/core/KIT.md`. `KIT` is `captains-kit/` in this repo, `brianonbased-dev/captains-kit` (or wherever you copied it).
 
-**Load token:** `ckit-load-claude-09a9b8d6`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family claude --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
+**Load token:** `ckit-load-claude-646c6f93`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family claude --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
 
 ## Tools
 Register the MCP server from ONBOARDING step 3 in Claude Code (`claude mcp add captains-kit -e PYTHONPATH=/abs/path/captains-kit/tools -e CKIT_LOGBOOK_DIR=/abs/path/logbook -- python3 -m captains_kit.mcp_server`) or in Claude Desktop's `claude_desktop_config.json` — absolute paths only; most MCP clients have no `cwd` field. Without MCP, call `KIT/tools/kit <command>` through Bash. The two have the same functions. For the line-basis hold rate without MCP: `kit flip <minutes_left> <distance_pct> --basis line` (e.g. `kit flip 2 0.15 --basis line`). Price given as a multiple (9x), or as a move between multiples? Call `xlate` (`kit xlate '9x to 4x'`) — don't do the conversion yourself. A falling multiple means the contract gained value.

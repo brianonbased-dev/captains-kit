@@ -11,7 +11,7 @@ so the first suggestion arrives to a protocol, not a void.
 ## Where it lands
 
 One GitHub issue per suggestion, on
-`brianonbased-dev/fifteen-minute-ride`:
+`brianonbased-dev/captains-kit`:
 
 - **Title:** `[suggestion] <the proposed change, in one line>`
 - **Label:** `harness-suggestion`

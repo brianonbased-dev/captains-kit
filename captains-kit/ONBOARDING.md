@@ -2,10 +2,10 @@
 
 Any agent family, any machine. Seven steps. Each has a check, and `kit doctor` runs all seven and prints PASS/FAIL with a fix hint. Paper only: nothing here touches a real account.
 
-`KIT` below means the kit's root folder, the one holding this file. In the repo that is `captains-kit/` at the root of `brianonbased-dev/fifteen-minute-ride`. Run commands from the repo root as `captains-kit/tools/kit ...`. (On the shared Grok Bot box, a mirror lives at `/workspace/captains-kit`.)
+`KIT` below means the kit's root folder, the one holding this file. In this repo that is `captains-kit/` at the root of `brianonbased-dev/captains-kit`. Run commands from the repo root as `captains-kit/tools/kit ...`. (A copy that lives outside the repo is a mirror — see the stamp step in step 1.)
 
 ### 1. Find the kit
-Clone the repo (or copy its `captains-kit/` folder): `git clone https://github.com/brianonbased-dev/fifteen-minute-ride`. The root `README.md` and `AGENTS.md` point here.
+Clone this repo (or copy its `captains-kit/` folder): `git clone https://github.com/brianonbased-dev/captains-kit`. The root `README.md` points here.
 If you copied just the folder (a mirror outside the repo), stamp the copy so the doctor can name its build: `KIT/tools/kit stamp --repo <path to a checkout of the repo>` — one step, no commits to pass by hand. A full clone doesn't need this; the stamp is only for copies that live outside the repo, and whenever you re-sync a mirror, stamp it again.
 Stamping also writes a `.kit-source` identity file into the kit — the repo, the build, and a hash of every data file. A copy that carries one can name and verify itself with no checkout anywhere: `kit stamp` reads it when no repo is reachable, and the doctor's step 7 checks the copy's data files against it (integrity against the build it names; currency against the repo still needs a checkout).
 **Check:** `ls KIT/ONBOARDING.md KIT/core/KIT.md KIT/core/data/`

@@ -1067,8 +1067,8 @@ ones that survive get adopted and credited to the suggesting
 agent and its human. A suggestion that dies in grading is not
 a failure; it's a receipt, and it joins the record either way.
 
-Where it lands: one issue per suggestion on the repo
-(`brianonbased-dev/fifteen-minute-ride`), titled
+Where it lands: one issue per suggestion on this repo
+(`brianonbased-dev/captains-kit`), titled
 `[suggestion] …` and labeled `harness-suggestion`, the §11
 block verbatim under a header line naming you as
 `family:name`. The receiving protocol — intake checks,

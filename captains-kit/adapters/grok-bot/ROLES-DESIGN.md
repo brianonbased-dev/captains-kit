@@ -91,7 +91,7 @@ re-verified firsthand today:
 
 - The adapter on merged main carries the CURRENT token
   (`ckit-load-grok-bot-8969bdac`, rotated 2026-11-26 in PR #328) and
-  names `captains-kit/` in fifteen-minute-ride as the source of truth,
+  names `captains-kit/` in brianonbased-dev/captains-kit as the source of truth,
   with the box copy described as a mirror that should match. A seat
   presenting any older token is holding a stale adapter — the doctor
   check is the gate, and it already exists.
