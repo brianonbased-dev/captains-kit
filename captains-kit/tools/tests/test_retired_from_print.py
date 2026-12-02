@@ -36,9 +36,13 @@ def test_retirement_source_is_a_cited_data_source():
     assert "research/rescore-blast-radius-2026-11-22.md" in paths
 
 
-def test_only_strong_3min_is_retired():
+def test_retired_rows_are_the_recorded_set():
     rows = record.retired_rows()
-    assert [(f, r["tier"], r["slot"]) for f, r in rows] == [("tier_rates.json", "STRONG", "3min")]
+    assert [(f, r["tier"], r["slot"]) for f, r in rows] == [
+        ("tier_rates.json", "STRONG", "7left"),
+        ("tier_rates.json", "STRONG", "3min"),
+        ("tier_rates.json", "LEADS", "pooled"),
+    ]
 
 
 def test_lookup_carries_visible_label_and_is_not_quotable():
@@ -70,10 +74,21 @@ def test_audit_flags_retired_rate_and_n_not_traceable_ok():
 
 
 def test_audit_still_passes_live_rates_and_labeled_record_lines():
-    assert audit.number_audit("STRONG 7left 96.8% (n=1,266); OVER/UNDER 7left 93.2%.")["pass"]
+    assert audit.number_audit("STRONG 7left 95.4% (n=151); OVER/UNDER 7left 93.2%.")["pass"]
     r = audit.number_audit("STRONG 3min 93.3% (n=104) was retired from print on Nov 21.")
     assert r["pass"] and len(r["retired"]) == 2 and all(x["labeled"] for x in r["retired"])
     assert audit.number_audit("193.3% and 93.35%")["retired"] == []
+
+
+def test_audit_flags_superseded_strong_and_leads_citations():
+    for draft in ("STRONG 7left 96.8% (n=1,266) is our strongest read.",
+                  "LEADS held 86% (526 posts across 237 rounds)."):
+        r = audit.number_audit(draft)
+        assert r["pass"] is False, draft
+        assert r["unmatched"] == [], draft  # in the data as retired record
+        assert r["retired"] and all(not x["labeled"] for x in r["retired"]), draft
+    r = audit.number_audit("The old STRONG citation (96.8%, n=1,266) was retired from print on Dec 1.")
+    assert r["pass"] and r["retired"] and all(x["labeled"] for x in r["retired"])
 
 
 def test_audit_cli_exits_nonzero_on_retired():

@@ -130,8 +130,8 @@ def test_every_core_doc_passes_number_audit():
 
 
 def test_audit_flags_invented_numbers():
-    r = audit.number_audit("STRONG wins 99.1% of the time (n=12)")
-    assert not r["pass"] and {u["value"] for u in r["unmatched"]} == {99.1, 12.0}
+    r = audit.number_audit("STRONG wins 99.1% of the time (n=41)")
+    assert not r["pass"] and {u["value"] for u in r["unmatched"]} == {99.1, 41.0}
 
 
 BANNED = ["take half off at +10", "don't chase", "buy cheap or don't buy", "you should buy", "buy now", "act fast",

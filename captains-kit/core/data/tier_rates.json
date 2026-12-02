@@ -1,5 +1,5 @@
 {
- "_about": "The glance-line tiers and their printed rates, with caveats. Held-out measurements (May 2 - Nov 16, 2026) as printed in the pinned guide, plus later audits.",
+ "_about": "The glance-line tiers and their printed rates, with caveats. Held-out measurements (May 2 - Nov 16, 2026) as printed in the pinned guide, plus later audits. STRONG 7left and LEADS were re-graded at the Nov 29 gate (reports/gates/2026-11-29-regrades.md, PR #449): STRONG cites the stepped-down basis and LEADS cites per-slot rates; the superseded citations are kept in the tiers below as retired record.",
  "source": [
   {
    "repo": "brianonbased-dev/fifteen-minute-ride",
@@ -48,15 +48,41 @@
    "main_commit": "218e7a9",
    "lines": "105-115",
    "phrase": "A5. Kit-only: STRONG 3min 93.3% (n=104)"
+  },
+  {
+   "repo": "brianonbased-dev/fifteen-minute-ride",
+   "path": "reports/gates/2026-11-29-regrades.md",
+   "file_commit": "360707f",
+   "main_commit": "360707f",
+   "lines": "25, 63-69",
+   "phrase": "144/151 = 95.4%"
   }
  ],
  "tiers": [
   {
    "tier": "STRONG",
    "slot": "7left",
+   "rate_pct": 95.4,
+   "n": 151,
+   "hits": 144,
+   "ci95": [
+    90.5,
+    97.8
+   ],
+   "caveat": "Stepped-down basis (Nov 29 gate regrades section 1, PR #449): p>=0.97 alone stepped down to LEADS, 144/151 = 95.4%, Wilson 95% [90.5, 97.8], Nov 22-30 live record. The live tier also passes chop and cushion gates; the gated tier's own rate is INSUFFICIENT (22 firings) and is never cited. Never pair this rate with the retired n=1,266."
+  },
+  {
+   "tier": "STRONG",
+   "slot": "7left",
    "rate_pct": 96.8,
    "n": 1266,
-   "caveat": "Measured on the probability threshold (p>=0.97) alone. The live tier also passes chop and cushion gates; the gated tier's own rate has never been measured (live record cited is 7/9, too thin to quote as a rate). Re-measured at the Nov 30 gate. Treat as the tier's historical headline, not its live rate."
+   "caveat": "Superseded citation: measured on the probability threshold (p>=0.97) alone, walk-forward. Retired at the Nov 29 gate in favor of the stepped-down basis (95.4%, n=151). Kept as record, not for quoting.",
+   "retired_from_print": {
+    "date": "2026-12-01",
+    "label": "retired from print on Dec 1 (superseded citation); the channel no longer quotes it",
+    "source": "Nov 29 gate regrades section 1 (reports/gates/2026-11-29-regrades.md, PR #449); founder's ruling 2026-12-01",
+    "final_handling": "kept as record, labeled retired; the live STRONG 7left citation is the stepped-down basis (95.4%, n=151)"
+   }
   },
   {
    "tier": "STRONG",
@@ -117,7 +143,41 @@
      199
     ]
    },
-   "caveat": "Per-slot figures are in-sample history (hits, n); 3min LEADS is far weaker (69.6%, n=92) and is describe-only since Nov 20."
+   "caveat": "Superseded at the Nov 29 gate by the per-slot measured rates (regrades section 4, PR #449); the pooled figure is kept as record, not for quoting.",
+   "retired_from_print": {
+    "date": "2026-12-01",
+    "label": "retired from print on Dec 1 (superseded by per-slot rates); the channel no longer quotes it",
+    "source": "Nov 29 gate regrades section 4 (reports/gates/2026-11-29-regrades.md, PR #449): POPULATE all four slots; founder's ruling 2026-12-01",
+    "final_handling": "kept as record, labeled retired; the live LEADS citations are the per-slot rates"
+   }
+  },
+  {
+   "tier": "LEADS",
+   "slot": "3min",
+   "rate_pct": 76.3,
+   "n": 224,
+   "caveat": "Per-slot measured rate, Nov 29 gate regrades section 4 (PR #449), primary window Nov 22-30."
+  },
+  {
+   "tier": "LEADS",
+   "slot": "10left",
+   "rate_pct": 82.5,
+   "n": 365,
+   "caveat": "Per-slot measured rate, Nov 29 gate regrades section 4 (PR #449), primary window Nov 22-30."
+  },
+  {
+   "tier": "LEADS",
+   "slot": "7left",
+   "rate_pct": 88.8,
+   "n": 304,
+   "caveat": "Per-slot measured rate, Nov 29 gate regrades section 4 (PR #449), primary window Nov 22-30."
+  },
+  {
+   "tier": "LEADS",
+   "slot": "2left",
+   "rate_pct": 95.8,
+   "n": 571,
+   "caveat": "Per-slot measured rate, Nov 29 gate regrades section 4 (PR #449), primary window Nov 22-30."
   },
   {
    "tier": "COIN TOSS (shaded)",

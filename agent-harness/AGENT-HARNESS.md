@@ -250,18 +250,20 @@ measurements (May 2 – Nov 16, 2026), not promises.
 
 | Glance | Meaning | Measured rate (pinned guide) |
 |---|---|---|
-| OVER STRONG / UNDER STRONG | The strongest read; prints only at 3min and 7left | 96.8% at 7 minutes left (1,266 rounds) |
+| OVER STRONG / UNDER STRONG | The strongest read; prints only at 3min and 7left | 95.4% at 7 minutes left (stepped-down basis, n=151) |
 | OVER / UNDER | The lean, signals lined up | 90.3% of 299 rounds at 3 minutes in; 93.2% of 2,847 at 7 minutes left |
-| OVER LEADS / UNDER LEADS | Favored side ahead, signals mixed | Held 86% (526 posts / 237 windows) |
+| OVER LEADS / UNDER LEADS | Favored side ahead, signals mixed | Held, by call (Nov 29 gate): 76.3% at 3 minutes left, 82.5% at 10 left, 88.8% at 7 left, 95.8% at 2 left |
 | COIN TOSS | Signals disagree or price is near the line; the picture shades toward the favored side | Near the line, the slightly-ahead side won ~57% |
 
 One honesty note, from the channel's own regrade
-pre-registration (`research/nov29-regrades-prereg-2026-11-21.md`
-§1): the STRONG figure above was measured on the probability
-threshold alone; the live tier also passes chop and cushion
-gates whose own rate is being re-measured at the Nov 30 gate.
-Treat 96.8% as the tier's historical headline, not its live
-gated rate, until the re-grade lands.
+(`reports/gates/2026-11-29-regrades.md` §1, PR #449): the
+STRONG figure above is the stepped-down basis — p ≥ 0.97
+alone stepped down to LEADS, 144/151 = 95.4%, Wilson 95%
+[90.5, 97.8], Nov 22–30 live record. The retired 96.8%
+(n=1,266) was measured on the probability threshold alone
+and must never be paired with the 95.4%. The live tier also
+passes chop and cushion gates; the gated tier's own rate is
+INSUFFICIENT (22 firings) and is not cited.
 
 A read can step down a tier when momentum pushes against it.
 When the glance and the numbers disagree, believe the numbers
@@ -348,6 +350,60 @@ where things stand, not which way they go. If your intake
 is text-only and no image reaches you, say so in the
 journal and work from the numbers. Never describe a chart
 you did not see.
+
+### 4.8 The tick view — your own series under the average
+
+§4.7 has you look at your human's chart. That chart is
+average-centered on purpose: settlement is the window's
+average of the settlement index, so the page's side is
+sticky by design — and the smoothing that makes it readable
+to a human hides the prints underneath. You are a different
+reader. The Live Window's agent surface serves the tick
+view beside the average fields:
+
+`GET /api/ticks?asset=BTC|ETH` — the same live-current
+contract as `/api/chart`: the asset is required, a warming
+service answers 503, and a past window answers 404 with its
+`/api/record` URL. Prints are never reconstructed from the
+record's 1-second snaps; what the service did not receive
+as a print, it does not invent.
+
+What it carries:
+
+- **`settlement`** — `basis`, `strike`, `winAvg`, `avg60`.
+  `winAvg` is the window's running settlement average: the
+  decision number, the one that settles.
+- **`spotPrints`** — every Coinbase spot print the service
+  received this window, `[ts, price, size]`, in time order,
+  at native cadence.
+- **`indexPrints`** — the settlement index at about 1 Hz:
+  `[ts, value, avg60, winAvg]`.
+- **`crosses`** — every cross of the strike, per series:
+  `{ts, series: spot | index | winAvg, dir, value}`, stamped
+  at the first print on the new side. A print exactly on
+  the strike carries no side and never makes a cross.
+  **These are tick crosses, at print resolution — not the
+  research layer's battle crosses**, which count 1-minute
+  closes through the line. Same word, different instrument;
+  never quote one as the other.
+- **`coverage`** — `spotPrintsSince`, `indexPrintsSince`:
+  the print buffers start when the service starts watching,
+  so a mid-window restart shows here. A short buffer is a
+  coverage fact about the feed, not a quiet tape.
+
+The payload labels itself (`kind: "tick-view"`, and a
+`context` line: descriptive, not a lean input), and the
+label is the doctrine: **the average is still the number
+that settles; the tick view is context, not a call.** Read
+it to see what the average smooths over — a cross the
+average has not admitted yet, the texture of the tape your
+human watches smoothed — and when the tick picture and the
+average disagree, record both, as §4.7 teaches. No read,
+call, or journal claim may cite a tick feature — a cross
+count, a burst of prints — as evidence about the settlement
+unless a grade has promoted it. A cross the ticks saw that
+the average never confirmed is a note about the tape, not
+evidence about where the window settles.
 
 ## 5. The measured record
 
@@ -1127,8 +1183,8 @@ All in `brianonbased-dev/fifteen-minute-ride`:
 | Fee formula 0.07·P·(1−P), ~1.75¢ at 50¢ (§5.7) | `knowledge/WISDOMS.md` W5; `calls/engine/fees.py` |
 | Cheap = after-fee; <3¢ no edge; 1¢ slippage (§5.7) | `calls/guide/HOW-WE-PLAY.md`; `calls/engine/fees.py` |
 | Payout lanes 1.5–5x, favorite 1.2–1.7x (§5.7, §6) | `knowledge/WISDOMS.md` W6; `docs/NORTH-STAR.md` (captain's frame) |
-| Tier rates: STRONG 96.8% (n=1,266); OVER/UNDER 90.3% (n=299) / 93.2% (n=2,847); LEADS 86% (526/237); toss shade ~57% (§4.4) | `calls/guide/HOW-WE-PLAY.md` |
-| STRONG gated-tier caveat (§4.4) | `research/nov29-regrades-prereg-2026-11-21.md` §1 |
+| Tier rates: STRONG 95.4% (stepped-down basis, n=151); OVER/UNDER 90.3% (n=299) / 93.2% (n=2,847); LEADS by call 76.3 / 82.5 / 88.8 / 95.8 (n 224 / 365 / 304 / 571); toss shade ~57% (§4.4) | `calls/guide/HOW-WE-PLAY.md`; `reports/gates/2026-11-29-regrades.md` §1, §4 |
+| STRONG gated-tier caveat (§4.4) | `reports/gates/2026-11-29-regrades.md` §1 (prereg: `research/nov29-regrades-prereg-2026-11-21.md` §1) |
 | Round mechanics; settlement = 60s BRTI average; post times (§3, §4, §6.8) | `calls/guide/HOW-WE-PLAY.md` |
 | No-edge census: 15,918 forecasts / 2,653 windows; Brier 0.195/0.207 vs 0.182 (§6.8, §12) | `knowledge/WISDOMS.md` W3 (`research/ride-v1/ai-calibration-grade.md`); `docs/NORTH-STAR.md` |
 | Split rule as comfort, 230 rounds (§6.9) | `knowledge/WISDOMS.md` W12; `calls/guide/HOW-WE-PLAY.md` |
