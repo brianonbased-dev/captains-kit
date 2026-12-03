@@ -1,5 +1,5 @@
 """One tool registry shared by the MCP server and the CLI."""
-from . import audit, logbook, market, record, units
+from . import audit, logbook, market, marks, record, units
 
 TOOLS = {
     "fee": {
@@ -56,6 +56,16 @@ TOOLS = {
         "description": "Verify each onboarding step (kit found, install, tool server, adapter loaded (proven by its Load token), data + network, first paper read, self-check) and return pass/fail with a fix hint per step.",
         "schema": {"type": "object", "properties": {"family": {"type": "string", "enum": list(__import__("captains_kit.doctor", fromlist=["FAMILIES"]).FAMILIES)}, "logbook_dir": {"type": "string"}, "offline": {"type": "boolean", "default": False}, "loaded_token": {"type": "string", "description": "the Load token printed in the adapter you loaded"}}},
         "fn": lambda a: __import__("captains_kit.doctor", fromlist=["run"]).run(a.get("family"), a.get("logbook_dir"), a.get("offline", False), check_server=False, loaded_token=a.get("loaded_token")),
+    },
+    "mark_append": {
+        "description": "Marker game, paper only: write to the mark record — Step 1's hash-chained record (mark_record), the one shape. entry kind=journal {round_id, seat, text} writes the seat's pre-settle journal entry for a round; kind=place {round_id, seat, source person|agent|system, price, exit_line, mindset_note, note?} places a mark (refused until the seat's journal entry for the round is in the record, and refused without the exit line and mindset note); kind=move {mark_id, seat, price, mindset_note} moves the seat's own mark — same mark id, the mindset note rides the move row. All writes are refused at/after the round's close, and refused whole if the entry carries a store field (server_ts/clock/seq/prev_hash/hash): the store stamps from the replay door's clock (CKIT_REPLAY_TS, set by the harness to the tape second shown), never from the seat. Writes go to the local mark record only: no trades, no posts, nothing drawn anywhere. Marks are information, not instructions.",
+        "schema": {"type": "object", "properties": {"entry": {"type": "object"}, "marks_dir": {"type": "string"}}, "required": ["entry"]},
+        "fn": lambda a: marks.append(a["entry"], a.get("marks_dir")),
+    },
+    "mark_read": {
+        "description": "Read the local mark record — fenced to the requesting seat's OWN record (each seat shows only its own record; there is no unseated read and no cross-seat read through this tool). seat is required. An unsettled round answers sealed with the seat's own counts only; a settled round returns the seat's own marks in full by round_id, with the settle price. Without round_id, the seat's per-round counts and settled states.",
+        "schema": {"type": "object", "properties": {"round_id": {"type": "string"}, "seat": {"type": "string"}, "marks_dir": {"type": "string"}}, "required": ["seat"]},
+        "fn": lambda a: marks.read(a.get("round_id"), a.get("seat"), a.get("marks_dir")),
     },
 }
 

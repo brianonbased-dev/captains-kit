@@ -244,6 +244,47 @@
      }
     }
    }
+  },
+  {
+   "type": "function",
+   "name": "mark_append",
+   "description": "Marker game, paper only: write to the mark record — Step 1's hash-chained record (mark_record), the one shape. entry kind=journal {round_id, seat, text} writes the seat's pre-settle journal entry for a round; kind=place {round_id, seat, source person|agent|system, price, exit_line, mindset_note, note?} places a mark (refused until the seat's journal entry for the round is in the record, and refused without the exit line and mindset note); kind=move {mark_id, seat, price, mindset_note} moves the seat's own mark — same mark id, the mindset note rides the move row. All writes are refused at/after the round's close, and refused whole if the entry carries a store field (server_ts/clock/seq/prev_hash/hash): the store stamps from the replay door's clock (CKIT_REPLAY_TS, set by the harness to the tape second shown), never from the seat. Writes go to the local mark record only: no trades, no posts, nothing drawn anywhere. Marks are information, not instructions.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "entry": {
+      "type": "object"
+     },
+     "marks_dir": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "entry"
+    ]
+   }
+  },
+  {
+   "type": "function",
+   "name": "mark_read",
+   "description": "Read the local mark record — fenced to the requesting seat's OWN record (each seat shows only its own record; there is no unseated read and no cross-seat read through this tool). seat is required. An unsettled round answers sealed with the seat's own counts only; a settled round returns the seat's own marks in full by round_id, with the settle price. Without round_id, the seat's per-round counts and settled states.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "round_id": {
+      "type": "string"
+     },
+     "seat": {
+      "type": "string"
+     },
+     "marks_dir": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "seat"
+    ]
+   }
   }
  ]
 }

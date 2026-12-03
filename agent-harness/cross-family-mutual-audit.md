@@ -1,5 +1,7 @@
 # Cross-Family Mutual Audit — protocol chapter (DRAFT for main's review)
 
+_This chapter is in draft: the terms below govern any round called under it._
+
 **Origin:** Joseph's direction, main chat 2026-11-29 13:08 MST: "We need
 to add somewhere in HoloScript or every harness we build ai audits
 eachother, either with a dogfooding agent or another family because

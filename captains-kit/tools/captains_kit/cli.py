@@ -1,7 +1,7 @@
 """`kit` CLI: the same functions as the MCP server.
 
   python -m captains_kit <command> [args]      (from tools/)
-  commands: doctor, fee, flip [--basis open|line], seam, tier, conditions, logbook-append, logbook-read, note, audit, tools
+  commands: doctor, fee, flip [--basis open|line], seam, tier, conditions, logbook-append, logbook-read, note, audit, tools, mark-append, mark-read
 """
 import argparse
 import json
@@ -17,6 +17,7 @@ def _out(x):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="kit", description="Captain's Kit (paper only)")
     ap.add_argument("--logbook-dir", default=None)
+    ap.add_argument("--marks-dir", default=None)
     sub = ap.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("doctor"); d.add_argument("--family"); d.add_argument("--offline", action="store_true"); d.add_argument("--json", action="store_true"); d.add_argument("--loaded-token")
     f = sub.add_parser("fee"); f.add_argument("price", type=float); f.add_argument("contracts", type=int, nargs="?", default=1)
@@ -28,6 +29,10 @@ def main(argv=None):
     c = sub.add_parser("conditions"); c.add_argument("ticker", nargs="?", default="BTC")
     la = sub.add_parser("logbook-append"); la.add_argument("entry_json", help="JSON object, or - for stdin")
     lr = sub.add_parser("logbook-read"); lr.add_argument("--last", type=int, default=50)
+    ma = sub.add_parser("mark-append", help="marker game (paper only): place or move a mark — JSON object, or - for stdin")
+    ma.add_argument("entry_json")
+    mr = sub.add_parser("mark-read", help="marker game: your own record only — a settled round's marks in full; an unsettled round is sealed (your own counts only)")
+    mr.add_argument("--round-id"); mr.add_argument("--seat", required=True)
     n = sub.add_parser("note"); n.add_argument("text"); n.add_argument("--ticker"); n.add_argument("--close-time")
     a = sub.add_parser("audit"); a.add_argument("file", help="text file, or - for stdin")
     rd = sub.add_parser("refresh-data", help="check core/data sources against the repo; --accept <path> after re-verifying a figure"); rd.add_argument("--accept", nargs="*")
@@ -60,6 +65,11 @@ def main(argv=None):
             _out(api.call("logbook_append", {"entry": json.loads(raw), "logbook_dir": x.logbook_dir}))
         elif x.cmd == "logbook-read":
             _out(api.call("logbook_read", {"last": x.last, "logbook_dir": x.logbook_dir}))
+        elif x.cmd == "mark-append":
+            raw = sys.stdin.read() if x.entry_json == "-" else x.entry_json
+            _out(api.call("mark_append", {"entry": json.loads(raw), "marks_dir": x.marks_dir}))
+        elif x.cmd == "mark-read":
+            _out(api.call("mark_read", {"round_id": x.round_id, "seat": x.seat, "marks_dir": x.marks_dir}))
         elif x.cmd == "note":
             _out(api.call("journal_note", {"text": x.text, "ticker": x.ticker, "close_time": x.close_time, "logbook_dir": x.logbook_dir}))
         elif x.cmd == "audit":

@@ -1,0 +1,274 @@
+"""The marker game's mark record — Step 1's data contract (issue #461).
+
+Paper only. A mark is information, never an instruction: it names a price
+where a seat thinks a round will settle. Nothing here places, sizes or
+routes an order, posts anywhere, or reads anything but its own file.
+
+The record (one append-only JSONL file, ``mark_record.jsonl``, hash-chained
+exactly like the paper Logbook: sha256 over the row minus ``hash`` with
+sort_keys, ``prev_hash`` = the previous row's hash or "genesis", ``seq``
+1..n):
+
+  journal  {round_id, seat, text}
+           The seat's pre-settle journal entry for the round. Refused at or
+           after the round's close ("a journal written after settlement is
+           a story, not a journal" — the Logbook's rule).
+  place    {round_id, asset, window_end_ts, seat, source, mark_id, price,
+            ts, note, exit_line, mindset_note}
+           A new mark. ``source`` is person | agent | system. ``ts`` is the
+           seat's own declared time (kept, never trusted); ``server_ts`` is
+           the store's stamp and the only time that counts.
+  move     {round_id, seat, mark_id, price, ts, note}
+           A move of an existing mark. It keeps the SAME mark_id — a mark's
+           history is one record (place + its moves), never a chain of new
+           marks. Only the seat that placed a mark can move it.
+
+Every row also carries the store's own fields: ``server_ts`` (epoch
+seconds), ``clock`` ("replay"), ``seq``, ``prev_hash``, ``hash``. Callers
+cannot supply them.
+
+Rules enforced here:
+- Timing: a mark (or move, or journal) counts only if its server stamp is
+  before the round's close; a later one is refused with a plain error and
+  never written.
+- Server stamp of record: the store stamps every row from its clock. Step 1
+  is replay first, so the only clock is ``ReplayClock`` — the replay door
+  sets it to the tape second the seat was shown. There is no live clock in
+  this step (live marks wait for Step 3's door).
+- Hidden until settle: no read here returns a mark before its round has a
+  settle, and after settle a seat reads only its own marks (the
+  own-record-only ruling, captains-kit/marker-game-design.md). The house
+  grader is the one reader of every seat, and only for settled rounds.
+  (The hiding is the API's; the file on disk is the seat's own file.)
+- Journal before settle is checked by the grader (research/
+  marker_game_grade.py): a mark without its pre-close journal entry, exit
+  line and mindset note is UNGRADED — excluded from every rate, counted.
+
+Step 2's kit tool (marks.py, #462/#562) landed first with its own shape
+in ``marks.jsonl``; this record never writes that file. The differences
+are listed in research/marker-game-step1-2026-12-02.md for reconciliation.
+
+Round id = "<ASSET>-<window_end_ts>", the Live Window record's own key
+(LW_DATA_DIR/records/<ASSET>-<window_end_ts>.jsonl[.gz]); a round opens
+900 s before its end.
+"""
+import hashlib
+import json
+import math
+import re
+from pathlib import Path
+
+WINDOW_S = 900
+SOURCES = ("person", "agent", "system")
+ROUND_RE = re.compile(r"^([A-Z]{3})-(\d{10})$")
+SEAT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9:_.\-]{0,63}$")
+STORE_FIELDS = ("server_ts", "clock", "seq", "prev_hash", "hash", "mark_id")
+
+
+class MarkError(ValueError):
+    """A refused write. The message says why, in plain words."""
+
+
+class MarkHidden(PermissionError):
+    """A read that would show a mark before settle, or another seat's mark."""
+
+
+def round_id(asset, window_end_ts):
+    rid = f"{asset}-{int(window_end_ts)}"
+    if not ROUND_RE.match(rid):
+        raise MarkError(f"bad round: {rid!r} (want ASSET-<10-digit window end>)")
+    return rid
+
+
+def parse_round(rid):
+    """'BTC-1796277600' -> ('BTC', 1796277600, open_ts, close_ts)."""
+    m = ROUND_RE.match(str(rid))
+    if not m:
+        raise MarkError(f"bad round id {rid!r}: want ASSET-<window_end_ts>, e.g. BTC-1796277600")
+    end = int(m.group(2))
+    return m.group(1), end, end - WINDOW_S, end
+
+
+class ReplayClock:
+    """The replay door's clock: the tape second the seat has been shown.
+    Set only by the harness; a seat never supplies its own stamp."""
+    mode = "replay"
+
+    def __init__(self, t=None):
+        self.t = None if t is None else float(t)
+
+    def set(self, t):
+        self.t = float(t)
+
+    def now(self):
+        if self.t is None:
+            raise MarkError("the replay clock has not been set — the replay door stamps marks, not the seat")
+        return self.t
+
+
+def _hash(row):
+    body = {k: v for k, v in row.items() if k != "hash"}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def read_rows(path):
+    """Every row of a marks file (a directory holding mark_record.jsonl, or the file)."""
+    p = Path(path)
+    f = p / "mark_record.jsonl" if p.is_dir() or not p.suffix else p
+    if not f.exists():
+        return []
+    return [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def verify_rows(rows):
+    """(True, None) when the chain is intact, else (False, first bad seq)."""
+    prev = "genesis"
+    for i, r in enumerate(rows, 1):
+        if r.get("prev_hash") != prev or _hash(r) != r.get("hash") or r.get("seq") != i:
+            return False, i
+        prev = r["hash"]
+    return True, None
+
+
+def assemble(rows):
+    """mark_id -> one mark: its place row's fields plus ``history`` (place
+    first, then moves, in stamp order). Journals -> {(round_id, seat): [rows]}."""
+    marks, journals = {}, {}
+    for r in rows:
+        t = r.get("type")
+        if t == "journal":
+            journals.setdefault((r["round_id"], r["seat"]), []).append(r)
+        elif t == "place":
+            m = {k: r.get(k) for k in ("mark_id", "round_id", "asset", "window_end_ts", "seat", "source",
+                                       "note", "exit_line", "mindset_note")}
+            m["history"] = [{"kind": "place", "price": r.get("price"), "ts": r.get("ts"),
+                             "server_ts": r.get("server_ts"), "seq": r.get("seq"), "note": r.get("note")}]
+            marks[r["mark_id"]] = m
+        elif t == "move" and r.get("mark_id") in marks:
+            marks[r["mark_id"]]["history"].append(
+                {"kind": "move", "price": r.get("price"), "ts": r.get("ts"),
+                 "server_ts": r.get("server_ts"), "seq": r.get("seq"), "note": r.get("note")})
+    return marks, journals
+
+
+def _text(v, name, required=False):
+    if v is None:
+        if required:
+            raise MarkError(f"{name} is required")
+        return None
+    if not isinstance(v, str) or not v.strip():
+        raise MarkError(f"{name} must be a non-empty string when given")
+    return v.strip()
+
+
+def _price(p):
+    try:
+        p = float(p)
+    except (TypeError, ValueError):
+        raise MarkError(f"price {p!r} is not a number") from None
+    if not math.isfinite(p) or p <= 0:
+        raise MarkError(f"price {p!r} must be a positive dollar price")
+    return p
+
+
+def _seat(s):
+    if not isinstance(s, str) or not SEAT_RE.match(s):
+        raise MarkError("seat must be a short id (letters, digits, ':_.-'), e.g. 'grok:partner'")
+    return s
+
+
+class MarkStore:
+    """One seat's (or the replay harness's) append-only mark record."""
+
+    def __init__(self, path, clock):
+        if getattr(clock, "mode", None) != "replay":
+            raise MarkError("live marks are not enabled in Step 1 — replay first (issue #461); "
+                            "the live server stamp is Step 3's door")
+        self.dir = Path(path).expanduser()
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.file = self.dir / "mark_record.jsonl"
+        self.clock = clock
+
+    # ---- writing ----
+
+    def rows(self):
+        return read_rows(self.dir)
+
+    def verify(self):
+        return verify_rows(self.rows())
+
+    def _write(self, row):
+        rows = self.rows()
+        ok, bad = verify_rows(rows)
+        if not ok:
+            raise MarkError(f"the mark record's hash chain is broken at seq {bad}; refusing to append")
+        row["seq"] = len(rows) + 1
+        row["prev_hash"] = rows[-1]["hash"] if rows else "genesis"
+        row["hash"] = _hash(row)
+        with open(self.file, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        return row
+
+    def _stamp(self, rid, what):
+        _, end, _, close = parse_round(rid)
+        now = self.clock.now()
+        if now >= close:
+            raise MarkError(f"refused: round {rid} closed at {close}; this {what} was stamped at "
+                            f"{now:.3f}, after the close, so it does not count")
+        return {"server_ts": round(now, 3), "clock": self.clock.mode}
+
+    def journal(self, rid, seat, text):
+        """The seat's pre-settle journal entry for a round."""
+        row = {"type": "journal", "round_id": rid, "seat": _seat(seat),
+               "text": _text(text, "journal text", required=True)}
+        row.update(self._stamp(rid, "journal entry"))
+        return self._write(row)
+
+    def place(self, rid, seat, price, source, exit_line=None, mindset_note=None, note=None, ts=None):
+        """Place a new mark. Returns the receipt (the written row) — the seat
+        keeps its mark_id from here; reads stay hidden until settle."""
+        asset, end, _, _ = parse_round(rid)
+        seat = _seat(seat)
+        if source not in SOURCES:
+            raise MarkError("source must be person | agent | system")
+        stamp = self._stamp(rid, "mark")
+        n = sum(1 for r in self.rows() if r.get("type") == "place"
+                and r.get("round_id") == rid and r.get("seat") == seat)
+        row = {"type": "place", "round_id": rid, "asset": asset, "window_end_ts": end,
+               "seat": seat, "source": source, "mark_id": f"{rid}/{seat}/{n + 1}",
+               "price": _price(price), "ts": stamp["server_ts"] if ts is None else float(ts),
+               "note": _text(note, "note"), "exit_line": _text(exit_line, "exit_line"),
+               "mindset_note": _text(mindset_note, "mindset_note")}
+        row.update(stamp)
+        return self._write(row)
+
+    def move(self, mark_id, seat, price, note=None, ts=None):
+        """Move an existing mark: same mark_id, new price, its own stamps."""
+        seat = _seat(seat)
+        place = next((r for r in self.rows() if r.get("type") == "place" and r.get("mark_id") == mark_id), None)
+        if place is None:
+            raise MarkError(f"no mark {mark_id!r} to move — a move keeps an existing mark's id")
+        if place["seat"] != seat:
+            raise MarkError("only the seat that placed a mark can move it")
+        stamp = self._stamp(place["round_id"], "move")
+        row = {"type": "move", "round_id": place["round_id"], "seat": seat, "mark_id": mark_id,
+               "price": _price(price), "ts": stamp["server_ts"] if ts is None else float(ts),
+               "note": _text(note, "note")}
+        row.update(stamp)
+        return self._write(row)
+
+    # ---- reading (hidden until settle; own record only) ----
+
+    def read_own(self, seat, rid, settles):
+        """A seat's own marks for a round, only once the round has a settle.
+        ``settles`` maps round_id -> settle (the archive's, never the seat's)."""
+        if (settles or {}).get(rid) is None:
+            raise MarkHidden(f"marks for {rid} stay hidden until the round settles")
+        marks, _ = assemble(self.rows())
+        return [m for m in marks.values() if m["round_id"] == rid and m["seat"] == seat]
+
+    def read_seat(self, viewer, owner, rid, settles):
+        """Another seat's marks: never (own-record-only ruling)."""
+        if viewer != owner:
+            raise MarkHidden("no seat sees another seat's marks — the record is own-record-only")
+        return self.read_own(owner, rid, settles)
