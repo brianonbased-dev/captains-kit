@@ -63,14 +63,22 @@ def test_server_stamp_is_the_stores_never_the_seats(store):
     assert r["server_ts"] == OPEN + 30 and r["ts"] == OPEN - 999 and r["clock"] == "replay"
 
 
-def test_live_clock_not_enabled_in_step_1(tmp_path):
-    class Wall:
-        mode = "live"
+def test_only_door_clocks_stamp_the_store(tmp_path):
+    # Step 1 pinned replay-only ("live marks are not enabled"); Step 3's
+    # door added the live ServerClock 2026-12-03, so mode "live" is now a
+    # door clock. What must still never stamp the store: anything that is
+    # not a door's clock — an unknown mode, or no clock at all. The seat
+    # never supplies the stamp; that fence keeps its teeth.
+    class SeatClock:
+        mode = "seat"
 
         def now(self):
             return 0
-    with pytest.raises(mk.MarkError, match="replay first"):
-        mk.MarkStore(tmp_path / "m", Wall())
+    with pytest.raises(mk.MarkError, match="a seat never supplies the stamp"):
+        mk.MarkStore(tmp_path / "m", SeatClock())
+    with pytest.raises(mk.MarkError, match="a seat never supplies the stamp"):
+        mk.MarkStore(tmp_path / "m2", object())
+    mk.MarkStore(tmp_path / "m3", mk.ServerClock())  # the live door's clock is accepted
 
 
 def test_source_and_price_validated(store):

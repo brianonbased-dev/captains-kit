@@ -24,7 +24,7 @@ sort_keys, ``prev_hash`` = the previous row's hash or "genesis", ``seq``
            marks. Only the seat that placed a mark can move it.
 
 Every row also carries the store's own fields: ``server_ts`` (epoch
-seconds), ``clock`` ("replay"), ``seq``, ``prev_hash``, ``hash``. Callers
+seconds), ``clock`` ("replay" | "live"), ``seq``, ``prev_hash``, ``hash``. Callers
 cannot supply them.
 
 Rules enforced here:
@@ -32,9 +32,10 @@ Rules enforced here:
   before the round's close; a later one is refused with a plain error and
   never written.
 - Server stamp of record: the store stamps every row from its clock. Step 1
-  is replay first, so the only clock is ``ReplayClock`` — the replay door
-  sets it to the tape second the seat was shown. There is no live clock in
-  this step (live marks wait for Step 3's door).
+  landed replay first (``ReplayClock`` — the replay door sets it to the
+  tape second the seat was shown). The live ``ServerClock`` was added
+  2026-12-03 for Step 3's door: the door's process holds it, its wall
+  time is the stamp, and the seat never supplies it either way.
 - Hidden until settle: no read here returns a mark before its round has a
   settle, and after settle a seat reads only its own marks (the
   own-record-only ruling, captains-kit/marker-game-design.md). The house
@@ -56,6 +57,7 @@ import hashlib
 import json
 import math
 import re
+import time
 from pathlib import Path
 
 WINDOW_S = 900
@@ -104,6 +106,20 @@ class ReplayClock:
         if self.t is None:
             raise MarkError("the replay clock has not been set — the replay door stamps marks, not the seat")
         return self.t
+
+
+class ServerClock:
+    """The live door's clock: the server's own wall time (epoch seconds).
+
+    Constructed only inside the Step 3 door's process — the server stamps
+    marks, never the seat. That stamp is the game's anti-postdiction
+    hook: a mark counts only if the server's stamp precedes the close.
+    Added 2026-12-03 for the door build (the store's Step 1 landing was
+    replay-only)."""
+    mode = "live"
+
+    def now(self):
+        return time.time()
 
 
 def _hash(row):
@@ -181,9 +197,10 @@ class MarkStore:
     """One seat's (or the replay harness's) append-only mark record."""
 
     def __init__(self, path, clock):
-        if getattr(clock, "mode", None) != "replay":
-            raise MarkError("live marks are not enabled in Step 1 — replay first (issue #461); "
-                            "the live server stamp is Step 3's door")
+        if getattr(clock, "mode", None) not in ("replay", "live"):
+            raise MarkError("the store stamps from a door's clock — the replay door's ReplayClock "
+                            "or the live door's ServerClock; a seat never supplies the stamp "
+                            "(issue #461; the live clock is Step 3's door, added 2026-12-03)")
         self.dir = Path(path).expanduser()
         self.dir.mkdir(parents=True, exist_ok=True)
         self.file = self.dir / "mark_record.jsonl"

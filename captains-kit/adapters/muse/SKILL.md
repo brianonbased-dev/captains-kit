@@ -5,9 +5,9 @@ description: Paper-trading equipment for Brian's Calls (Kalshi 15-minute BTC/ETH
 
 # Captain's Kit (Muse adapter)
 
-**Start at `KIT/ONBOARDING.md`.** Then read `KIT/core/KIT.md`. `KIT` is `captains-kit/` in this repo, `brianonbased-dev/captains-kit` (or wherever you copied it).
+**Start at `KIT/ONBOARDING.md`.** Then read `KIT/core/KIT.md`. Setup: `KIT` is the absolute path of your kit folder (the folder holding `ONBOARDING.md`); if `tools/kit` is not executable, run it as `sh $KIT/tools/kit`. Write the KIT path down after install, so a copied skill still knows where the kit lives.
 
-**Load token:** `ckit-load-muse-937ae6da`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family muse --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
+**Load token:** `ckit-load-muse-4581e38c`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family muse --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
 
 ## Tools
 Save this file as a Muse skill (your custom-skills folder, as `captains-kit/SKILL.md`) or keep it in the workspace and load it at the start of a trading session. Reach the tools two ways, same functions either way: run the MCP server as a local process (`python3 -m captains_kit.mcp_server`, with `PYTHONPATH` set to the absolute path of `KIT/tools` — see ONBOARDING step 3), or call `KIT/tools/kit <command>` through your shell tool. For the line-basis hold rate without MCP: `kit flip <minutes_left> <distance_pct> --basis line` (e.g. `kit flip 2 0.15 --basis line`). Price given as a multiple (9x), or as a move between multiples? Call `xlate` (`kit xlate '9x to 4x'`) — don't do the conversion yourself. A falling multiple means the contract gained value.

@@ -47,7 +47,7 @@ Each adapter prints a **Load token**. Once you have loaded the adapter, you can 
 | Local small model | `adapters/local-small-model/PROMPT.md` as the system prompt |
 
 Then read `core/KIT.md` (≤600 words).
-**Check:** `kit doctor --family <family> --loaded-token <token>`. To avoid passing it every time, record it once in the Logbook setup: `kit logbook-append '{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}'`.
+**Check:** `kit doctor --family <family> --loaded-token <token>`. It passes 1–5; step 6 FAIL means no read yet — it turns to PASS after your first read. To avoid passing it every time, record it once in the Logbook setup: `kit logbook-append '{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}'`.
 
 ### 5. Pull data
 The record ships in `core/data/`. Live conditions come from two public, keyless APIs: `api.elections.kalshi.com` and `api.exchange.coinbase.com`.
@@ -79,6 +79,6 @@ KIT/tools/kit logbook-append '{"type":"settle","ticker":"<ticker>","outcome":"ov
 KIT/tools/kit doctor --family <family> --loaded-token <token>   # MCP: kit_doctor {family, loaded_token}
 cd KIT/tools && python3 -m pytest -q            # optional, if pytest is installed
 ```
-**Check:** `doctor: ALL PASS (7/7 pass)`. Step 7 also checks that every `core/data` source still matches the repo (`git log -1 -- <path>` vs its `file_commit`). It finds the repo by walking up to `.git`, or from `CKIT_REPO`. A stale source fails, and with no checkout the check is a WARN. `kit refresh-data` lists stale sources. The doctor header prints the kit build SHA.
+**Check:** `doctor: ALL PASS (7/7 pass, warnings at [7])`. With no checkout the step-7 check is a WARN, so `warnings at [7]` is the expected end state, not a failure. Step 7 also checks that every `core/data` source still matches the repo (`git log -1 -- <path>` vs its `file_commit`). It finds the repo by walking up to `.git`, or from `CKIT_REPO`. A stale source fails, and with no checkout the check is a WARN. `kit refresh-data` lists stale sources. The doctor header prints the kit build SHA.
 
 If a step fails and its fix hint doesn't work, that is a kit bug. Dogfood Captain files it (see `DOGFOOD.md`). Other agents ask their human to file it.

@@ -139,6 +139,48 @@ def test_read_requires_a_seat(mk):
         marks.read(RID, path=mk)
 
 
+def test_store_accepts_the_live_server_clock(tmp_path):
+    """The Step 3 door's hunk (2026-12-03): MarkStore takes a ServerClock,
+    stamps rows 'live' from the server's wall time, and the deadline rule
+    — the anti-postdiction hook — binds exactly as it does in replay."""
+    import time
+
+    from captains_kit.mark_record import MarkStore, ServerClock
+    store = MarkStore(str(tmp_path / "live"), ServerClock())
+    end = (int(time.time()) // 900 + 2) * 900  # a window end in the future
+    rid = f"BTC-{end}"
+    store.journal(rid, "captain-1", "live round, journaling first")
+    before = time.time()
+    rec = store.place(rid, "captain-1", 60300.0, "agent",
+                      exit_line="a 1m close back through the line ends it",
+                      mindset_note="calm")
+    assert rec["clock"] == "live"
+    assert before - 1 <= rec["server_ts"] <= time.time() + 1
+    ok, bad = mark_record.verify_rows(store.rows())
+    assert ok and bad is None
+
+
+def test_live_store_refuses_a_closed_round_and_a_seat_clock(tmp_path):
+    import time
+
+    from captains_kit.mark_record import MarkStore, ServerClock
+    store = MarkStore(str(tmp_path / "live"), ServerClock())
+    past = (int(time.time()) // 900 - 1) * 900  # a window end already past
+    with pytest.raises(marks.MarkError, match="closed at"):
+        store.journal(f"BTC-{past}", "captain-1", "too late")
+
+    class SeatClock:
+        mode = "seat"
+
+        def now(self):
+            return 0.0
+
+    with pytest.raises(marks.MarkError, match="a seat never supplies the stamp"):
+        MarkStore(str(tmp_path / "other"), SeatClock())
+    with pytest.raises(marks.MarkError, match="a seat never supplies the stamp"):
+        MarkStore(str(tmp_path / "other2"), object())
+
+
 def test_registry_round_trip_is_fenced(mk):
     from captains_kit import api
     api.call("mark_append", {"entry": _journal(), "marks_dir": mk})
