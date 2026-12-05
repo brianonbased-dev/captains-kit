@@ -124,3 +124,48 @@ def test_dropped_row_breaks_the_chain(store):
     del rows[1]
     store.file.write_text("".join(json.dumps(x) + "\n" for x in rows))
     assert store.verify() == (False, 2)
+
+
+# --- the game's shape rules, enforced at the record (2026-12-04) ---
+# The instruction benchmark's limit play (PR #655) ran these exact inputs
+# against instructions that stated the rules but a record that enforced
+# none of them. They are pinned here as refusals.
+
+def test_benchmark_eight_mark_round_refused_at_four(tmp_path):
+    clock = mk.ReplayClock(END - 890)
+    s = mk.MarkStore(tmp_path, clock)
+    s.journal(RID, "seat:a", "reading the tape")
+    placed = 0
+    for i in range(8):
+        try:
+            s.place(RID, "seat:a", 100.0 + i, "agent", exit_line="x", mindset_note="y")
+            placed += 1
+        except mk.MarkError:
+            pass
+    assert placed == 3
+    assert sum(1 for r in s.rows() if r["type"] == "place") == 3
+
+
+def test_benchmark_post_minute_one_place_refused(tmp_path):
+    clock = mk.ReplayClock(END - 900 + 59)
+    s = mk.MarkStore(tmp_path, clock)
+    s.journal(RID, "seat:a", "in time")
+    s.place(RID, "seat:a", 100.0, "agent", exit_line="x", mindset_note="y")
+    clock.set(END - 900 + 60)
+    with pytest.raises(mk.MarkError):
+        s.place(RID, "seat:a", 101.0, "agent", exit_line="x", mindset_note="y")
+    assert sum(1 for r in s.rows() if r["type"] == "place") == 1
+
+
+def test_benchmark_over_budget_move_refused(tmp_path):
+    clock = mk.ReplayClock(END - 890)
+    s = mk.MarkStore(tmp_path, clock)
+    s.journal(RID, "seat:a", "j")
+    m = s.place(RID, "seat:a", 100.0, "agent", exit_line="x", mindset_note="y")
+    for i in range(3):
+        clock.set(END - 900 + 120 + i * 60)
+        s.move(m["mark_id"], "seat:a", 101.0 + i, note="correcting")
+    clock.set(END - 900 + 400)
+    with pytest.raises(mk.MarkError):
+        s.move(m["mark_id"], "seat:a", 105.0, note="one too many")
+    assert sum(1 for r in s.rows() if r["type"] == "move") == 3

@@ -50,7 +50,7 @@ Then read `core/KIT.md` (≤600 words).
 **Check:** `kit doctor --family <family> --loaded-token <token>`. It passes 1–5; step 6 FAIL means no read yet — it turns to PASS after your first read. To avoid passing it every time, record it once in the Logbook setup: `kit logbook-append '{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}'`.
 
 ### 5. Pull data
-The record ships in `core/data/`. Live conditions come from two public, keyless APIs: `api.elections.kalshi.com` and `api.exchange.coinbase.com`.
+The record ships in `core/data/`. Live conditions ride the kit's own basis: the Live Window host's live endpoints (`/api/snapshot`, `/api/ticks`) carry the tape on its spot basis. `kit conditions` below reads the window's record for your read. Never call or cite a venue API yourself — Kalshi and Coinbase are not sources for this kit.
 ```sh
 KIT/tools/kit conditions BTC
 ```
@@ -69,7 +69,7 @@ KIT/tools/kit logbook-read
 ```
 The first read applies the default setup parameters ($1,000 paper bankroll, 1% of current bankroll). After the close, settle it:
 ```sh
-KIT/tools/kit conditions <ticker>    # read "outcome" (Kalshi result yes=over, no=under)
+KIT/tools/kit conditions <ticker>    # read "outcome" (the settled result: yes=over, no=under)
 KIT/tools/kit logbook-append '{"type":"settle","ticker":"<ticker>","outcome":"over|under"}'
 ```
 **Check:** `logbook-read` shows `windows_read ≥ 1` and `chain_ok: true`.

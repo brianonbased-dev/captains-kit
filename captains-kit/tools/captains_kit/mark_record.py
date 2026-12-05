@@ -36,6 +36,18 @@ Rules enforced here:
   tape second the seat was shown). The live ``ServerClock`` was added
   2026-12-03 for Step 3's door: the door's process holds it, its wall
   time is the stamp, and the seat never supplies it either way.
+- Shape (added 2026-12-04, the instruction benchmark's limit-play verdict,
+  PR #655 — the rules were instruction text only; now the record enforces
+  them at the door every agent travels): a seat places at most MAX_MARKS
+  marks per round; a place counts only if its server stamp falls inside
+  the commit window — the round's first COMMIT_S seconds ("marks
+  committed by end of minute 1"); each mark carries at most MAX_MOVES
+  moves. Each refusal is a MarkError and nothing is written.
+- Transport (Step 3's door, round-trip spec §6): a row written through
+  the door carries ``transport`` — "link" (the seat's agent called the
+  door with its token) or "ferry" (the rider carried the play through
+  their Telegram session). Provenance, never a scoring input; replay
+  rows carry none.
 - Hidden until settle: no read here returns a mark before its round has a
   settle, and after settle a seat reads only its own marks (the
   own-record-only ruling, captains-kit/marker-game-design.md). The house
@@ -61,6 +73,9 @@ import time
 from pathlib import Path
 
 WINDOW_S = 900
+COMMIT_S = 60
+MAX_MARKS = 3
+MAX_MOVES = 3
 SOURCES = ("person", "agent", "system")
 ROUND_RE = re.compile(r"^([A-Z]{3})-(\d{10})$")
 SEAT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9:_.\-]{0,63}$")
@@ -193,6 +208,14 @@ def _seat(s):
     return s
 
 
+def _transport(v):
+    if v is None:
+        return None
+    if v not in ("link", "ferry"):
+        raise MarkError("transport must be link | ferry when given")
+    return v
+
+
 class MarkStore:
     """One seat's (or the replay harness's) append-only mark record."""
 
@@ -234,14 +257,16 @@ class MarkStore:
                             f"{now:.3f}, after the close, so it does not count")
         return {"server_ts": round(now, 3), "clock": self.clock.mode}
 
-    def journal(self, rid, seat, text):
+    def journal(self, rid, seat, text, transport=None):
         """The seat's pre-settle journal entry for a round."""
         row = {"type": "journal", "round_id": rid, "seat": _seat(seat),
                "text": _text(text, "journal text", required=True)}
+        if _transport(transport):
+            row["transport"] = transport
         row.update(self._stamp(rid, "journal entry"))
         return self._write(row)
 
-    def place(self, rid, seat, price, source, exit_line=None, mindset_note=None, note=None, ts=None):
+    def place(self, rid, seat, price, source, exit_line=None, mindset_note=None, note=None, ts=None, transport=None):
         """Place a new mark. Returns the receipt (the written row) — the seat
         keeps its mark_id from here; reads stay hidden until settle."""
         asset, end, _, _ = parse_round(rid)
@@ -249,17 +274,27 @@ class MarkStore:
         if source not in SOURCES:
             raise MarkError("source must be person | agent | system")
         stamp = self._stamp(rid, "mark")
+        _, _, open_ts, _ = parse_round(rid)
+        if stamp["server_ts"] >= open_ts + COMMIT_S:
+            raise MarkError(f"refused: marks are committed by the end of minute 1 — round {rid} "
+                            f"opened at {open_ts}, its commit window closed at {open_ts + COMMIT_S}, "
+                            f"and this place was stamped at {stamp['server_ts']:.3f}")
         n = sum(1 for r in self.rows() if r.get("type") == "place"
                 and r.get("round_id") == rid and r.get("seat") == seat)
+        if n >= MAX_MARKS:
+            raise MarkError(f"refused: a seat places at most {MAX_MARKS} marks per round — "
+                            f"{seat} already has {n} in round {rid}")
         row = {"type": "place", "round_id": rid, "asset": asset, "window_end_ts": end,
                "seat": seat, "source": source, "mark_id": f"{rid}/{seat}/{n + 1}",
                "price": _price(price), "ts": stamp["server_ts"] if ts is None else float(ts),
                "note": _text(note, "note"), "exit_line": _text(exit_line, "exit_line"),
                "mindset_note": _text(mindset_note, "mindset_note")}
+        if _transport(transport):
+            row["transport"] = transport
         row.update(stamp)
         return self._write(row)
 
-    def move(self, mark_id, seat, price, note=None, ts=None):
+    def move(self, mark_id, seat, price, note=None, ts=None, transport=None):
         """Move an existing mark: same mark_id, new price, its own stamps."""
         seat = _seat(seat)
         place = next((r for r in self.rows() if r.get("type") == "place" and r.get("mark_id") == mark_id), None)
@@ -268,9 +303,16 @@ class MarkStore:
         if place["seat"] != seat:
             raise MarkError("only the seat that placed a mark can move it")
         stamp = self._stamp(place["round_id"], "move")
+        spent = sum(1 for r in self.rows() if r.get("type") == "move"
+                    and r.get("mark_id") == mark_id)
+        if spent >= MAX_MOVES:
+            raise MarkError(f"refused: a mark carries at most {MAX_MOVES} moves — "
+                            f"{mark_id} has already been moved {spent} times")
         row = {"type": "move", "round_id": place["round_id"], "seat": seat, "mark_id": mark_id,
                "price": _price(price), "ts": stamp["server_ts"] if ts is None else float(ts),
                "note": _text(note, "note")}
+        if _transport(transport):
+            row["transport"] = transport
         row.update(stamp)
         return self._write(row)
 

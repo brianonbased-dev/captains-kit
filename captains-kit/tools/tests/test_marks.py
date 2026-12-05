@@ -12,7 +12,7 @@ from captains_kit import mark_record, marks
 
 END = 1796277600
 RID = f"BTC-{END}"
-BEFORE = str(END - 300)  # the tape second the seat was shown
+BEFORE = str(END - 870)  # the tape second the seat was shown — inside the commit window (open+30)
 
 
 @pytest.fixture
@@ -52,7 +52,7 @@ def test_place_writes_the_step1_shape_and_only_that_file(mk):
     ok, bad = mark_record.verify_rows(rows)
     assert ok and bad is None  # the hash chain verifies under Step 1's own check
     assert rec["mark_id"] == f"{RID}/captain-1/1"
-    assert rec["clock"] == "replay" and rec["server_ts"] == END - 300
+    assert rec["clock"] == "replay" and rec["server_ts"] == END - 870
     assert rec["exit_line"] and rec["mindset_note"]
 
 
