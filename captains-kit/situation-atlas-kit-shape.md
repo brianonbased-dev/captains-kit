@@ -37,7 +37,7 @@ new tool:**
   the six load tokens again — one line, one rotation, batched with the landing PR.)
 - **No new tool in v1.** Agents identify situations by matching `markers` against the
   `conditions()` output and post fields they already pull — the same way they use the
-  seam bands today. The registry stays at 11 tools; the parity guards stay untouched.
+  seam bands today. The atlas adds no tool; the registry and its parity guards stay untouched.
   A dedicated `situation` lookup tool earns its build only if sessions show agents
   mis-matching markers by hand — the fault comes first, then the tool.
 
