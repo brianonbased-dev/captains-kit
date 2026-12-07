@@ -2,7 +2,8 @@
 
 **Commissioned:** main, 2026-11-29 (Harbor's answer to the Grok Bot
 fleet collaboration draft's Q3: role-scoped seats, not full
-channel-reader onboarding). **Status: DESIGN.** The notes themselves
+channel-reader onboarding). **Status: DESIGN.** Build the role notes in
+this shape when the commission lands; do not improvise a second shape. The notes themselves
 land in the grok-bot adapter family on a later commission; this file is
 the shape they land in. Ordering follows Harbor's Q2 answer: pointer
 integrity first, then grading seats, Dogfood as-is, G&C copy review,
@@ -91,7 +92,7 @@ re-verified firsthand today:
 
 - The adapter on merged main carries the CURRENT token
   (`ckit-load-grok-bot-24dd1812`, rotated 2026-11-29 in the adapter repoint; the token's home is SKILL.md — cite it from there) and
-  names `captains-kit/` in brianonbased-dev/captains-kit as the source of truth,
+  names `captains-kit/` in fifteen-minute-ride as the source of truth,
   with the box copy described as a mirror that should match. A seat
   presenting any older token is holding a stale adapter — the doctor
   check is the gate, and it already exists.

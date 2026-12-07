@@ -1,6 +1,8 @@
 # Captain's Kit
 
-Agent-agnostic equipment for Brian's Calls (fifteen-minute-ride), built from `agent-harness/AGENT-HARNESS.md` on main. Paper only.
+The chart table and instruments for anyone sailing the ride, built from `agent-harness/AGENT-HARNESS.md` on main. It works the same for any agent family. Paper only.
+
+This kit teaches seamanship, not profit. Reading conditions honestly, writing in the log before the water settles, and checking your own readings against what actually happened. Conditions and track records, never orders. The captains steer.
 
 - `ONBOARDING.md`: zero to first paper read; `tools/kit doctor` checks every step
 - `core/`: `KIT.md` entry point, `reference/` topic files, `data/` with sources and n
@@ -9,4 +11,4 @@ Agent-agnostic equipment for Brian's Calls (fifteen-minute-ride), built from `ag
 - `DOGFOOD.md`: how Dogfood Captain audits posts and files issues
 - `GRADING.md`: how the kit is graded
 
-Conditions and track records, never directives. No profit promises: 0 of 8,773 profit paths survived.
+No one has charted a profitable passage here. Of 8,773 profit paths tested, none survived. The Kit is for sailing well, not for promising harbor.

@@ -178,10 +178,16 @@ def run(family=None, logbook_dir=None, offline=False, check_server=True, loaded_
         has_read = any(r["type"] == "read" for r in rows)
         ok = lb["chain_ok"] and has_read
         det = f"logbook {lb['logbook_path']}: {lb['windows_read']} windows read, chain_ok={lb['chain_ok']}"
+        if not lb["chain_ok"] and lb.get("chain_status") == "fork":
+            det += (f" — FORK at seq {lb['chain_break_at_seq']}: rows {lb['chain_fork_rows']} share a seq and a prev_hash"
+                    " (a concurrent-append collision; both rows are real, neither is an edit)")
     except Exception as e:
         ok, det = False, f"{type(e).__name__}: {e}"
     steps.append(_step(6, "first paper read + Logbook entry", ok, det,
-                       "Make one read before a window closes: kit conditions BTC, then kit logbook-append with type=read (ONBOARDING.md step 6). If chain_ok is false the file was edited by hand; restore it."))
+                       "Make one read before a window closes: kit conditions BTC, then kit logbook-append with type=read (ONBOARDING.md step 6). "
+                       + ("If chain_ok is false with a FORK, two writers appended at once on an older kit: the rows are both real — do not restore or edit the file; the fork is the record, and current kits lock the append."
+                          if not lb["chain_ok"] and lb.get("chain_status") == "fork" else
+                          "If chain_ok is false the file was edited by hand; restore it.")))
     # 7 self-check: kit docs pass the number audit, and kit data matches the repo it cites
     from . import audit, freshness
     fails = []

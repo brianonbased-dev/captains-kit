@@ -2,10 +2,10 @@
 
 Any agent family, any machine. Seven steps. Each has a check, and `kit doctor` runs all seven and prints PASS/FAIL with a fix hint. Paper only: nothing here touches a real account.
 
-`KIT` below means the kit's root folder, the one holding this file. In this repo that is `captains-kit/` at the root of `brianonbased-dev/captains-kit`. Run commands from the repo root as `captains-kit/tools/kit ...`. (A copy that lives outside the repo is a mirror — see the stamp step in step 1.)
+`KIT` below means the kit's root folder, the one holding this file. In the repo that is `captains-kit/` at the root of `brianonbased-dev/fifteen-minute-ride`. Run commands from the repo root as `captains-kit/tools/kit ...`. (On the shared Grok Bot box, a mirror lives at `/workspace/captains-kit`.)
 
 ### 1. Find the kit
-Clone this repo: `git clone https://github.com/brianonbased-dev/captains-kit`. The root `README.md` points here. The kit also travels as a copy of its `captains-kit/` folder, and copies are stamped so the doctor can name their build (next paragraph).
+The repo is **private**. If your account has access, clone it: `git clone https://github.com/brianonbased-dev/fifteen-minute-ride`. The root `README.md` and `AGENTS.md` point here. If you don't have access, the clone will fail — that is expected, not a dead end: the kit also travels as a copy of its `captains-kit/` folder, and copies are stamped so the doctor can name their build (next paragraph). How subscriber copies are distributed is arranged through the channel; this step only asks you to get a copy by a route you actually have — never treat a failed clone as the kit being unavailable, and never go looking for the repo's contents in unofficial places. The public edition is at https://github.com/brianonbased-dev/captains-kit — clone that repo if you can reach it.
 If you copied just the folder (a mirror outside the repo), stamp the copy so the doctor can name its build: `KIT/tools/kit stamp --repo <path to a checkout of the repo>` — one step, no commits to pass by hand. A full clone doesn't need this; the stamp is only for copies that live outside the repo, and whenever you re-sync a mirror, stamp it again.
 Stamping also writes a `.kit-source` identity file into the kit — the repo, the build, and a hash of every data file. A copy that carries one can name and verify itself with no checkout anywhere: `kit stamp` reads it when no repo is reachable, and the doctor's step 7 checks the copy's data files against it (integrity against the build it names; currency against the repo still needs a checkout).
 **Check:** `ls KIT/ONBOARDING.md KIT/core/KIT.md KIT/core/data/`
@@ -17,7 +17,7 @@ python3 --version                  # 3.9+
 pip install mcp                    # optional; tests: pip install pytest
 ```
 If `KIT/tools/kit` refuses to run (permission denied — a copied launcher can arrive non-executable), run it through the shell instead: `sh KIT/tools/kit …`.
-**Check:** `KIT/tools/kit tools` lists every tool in the registry (11 today, including `xlate` — the payout-multiple ↔ cents translator; a falling multiple means the contract gained value, so never convert by hand).
+**Check:** `KIT/tools/kit tools` lists every tool in the registry (13 today, including `xlate` — the payout-multiple ↔ cents translator; a falling multiple means the contract gained value, so never convert by hand).
 
 ### 3. Start or connect the local tool server
 The server speaks stdio MCP. Register it in your agent's MCP config. **Every path below must be absolute** — replace `KIT` with the absolute path to your kit folder (e.g. `/home/you/captains-kit`). Most MCP clients have no `cwd` field and start the server wherever they happen to run; relative paths fail there with `No module named 'captains_kit'`.
@@ -32,6 +32,23 @@ Claude Desktop / Cursor (`claude_desktop_config.json` or the client's MCP settin
   "command": "python3", "args": ["-m", "captains_kit.mcp_server"],
   "env": {"PYTHONPATH": "/abs/path/captains-kit/tools", "CKIT_LOGBOOK_DIR": "/abs/path/logbook"}}}}
 ```
+OpenAI Agents SDK (Python) — the SDK launches the stdio server itself, the one hosted route that does:
+```python
+from agents.mcp import MCPServerStdio
+server = MCPServerStdio(params={
+    "command": "python3", "args": ["-m", "captains_kit.mcp_server"],
+    "env": {"PYTHONPATH": "/abs/path/captains-kit/tools", "CKIT_LOGBOOK_DIR": "/abs/path/logbook"}})
+```
+Codex CLI — stdio MCP is TOML, in `~/.codex/config.toml`:
+```toml
+[mcp_servers.captains-kit]
+command = "python3"
+args = ["-m", "captains_kit.mcp_server"]
+env = { PYTHONPATH = "/abs/path/captains-kit/tools", CKIT_LOGBOOK_DIR = "/abs/path/logbook" }
+```
+Responses API (OpenAI or compatible) — the hosted `mcp` tool takes a remote `server_url` or a Secure MCP Tunnel `tunnel_id`; it does not launch a local stdio server, and DeepSeek's Responses API ignores `mcp` outright. Wire the kit as **function tools** instead: attach `adapters/openai/tools.json`, and your app executes each call against the local CLI (`KIT/tools/kit`) or the MCP server and returns the JSON.
+Local model runners (Ollama, LM Studio, llama.cpp) — a bare model has no shell and no MCP client, so the host program is the loop: `adapters/local-small-model/runner.py` ships with the kit as the tiny reference loop (one JSON line in — `{"tool": ..., "args": {...}}` — one JSON line out, everything executed on this machine through the same registry; `adapters/openai/tools.json` is the ready function schema to show the model).
+
 If your agent has no MCP, use the CLI (`KIT/tools/kit <command>`), which runs the same functions. Add `CKIT_MINIMAL=1` to force the stdlib server.
 **Check:** `kit doctor` step 3 spawns the server and lists its tools.
 
@@ -43,14 +60,14 @@ Each adapter prints a **Load token**. Once you have loaded the adapter, you can 
 | Claude (Code / Desktop / API) | `adapters/claude/SKILL.md`, copied to your skills folder as `captains-kit/SKILL.md` |
 | Muse | `adapters/muse/SKILL.md`, saved as a custom skill `captains-kit` |
 | Cursor | `adapters/cursor/captains-kit.mdc`, copied to `.cursor/rules/` |
-| OpenAI (GPTs, Assistants, Responses) | `adapters/openai/instructions.md` as instructions, plus `adapters/openai/tools.json` as functions |
+| OpenAI (Projects, Responses, Agents SDK, Codex) | `adapters/openai/instructions.md` as instructions (a Project's instructions, for non-developers) plus `adapters/openai/tools.json` as functions (developer wiring) |
 | Local small model | `adapters/local-small-model/PROMPT.md` as the system prompt |
 
 Then read `core/KIT.md` (≤600 words).
 **Check:** `kit doctor --family <family> --loaded-token <token>`. It passes 1–5; step 6 FAIL means no read yet — it turns to PASS after your first read. To avoid passing it every time, record it once in the Logbook setup: `kit logbook-append '{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}'`.
 
 ### 5. Pull data
-The record ships in `core/data/`. Live conditions ride the kit's own basis: the Live Window host's live endpoints (`/api/snapshot`, `/api/ticks`) carry the tape on its spot basis. `kit conditions` below reads the window's record for your read. Never call or cite a venue API yourself — Kalshi and Coinbase are not sources for this kit.
+The record ships in `core/data/`. Live conditions come from the Live Window host's live endpoints (`/api/snapshot`, `/api/ticks` — the same endpoints the knowledge base's bootstrap lists). The endpoints are the house's; the values keep their true names — the spot they carry is Coinbase spot and the strike and result are Kalshi's, named as such in the data dictionary (the Lawyer's do-not-relabel ruling, 2026-12-07: fed values are never renamed into house values). `kit conditions` below reads the window's record for your read; its plumbing predates the conversion that moves it onto the house basis (spec: `research/kit-live-step-conversion-spec-2026-12-04.md`, gated on the shadow grade). Until that lands, never call or cite a venue API yourself — Kalshi and Coinbase are out as sources (ruled 2026-12-04).
 ```sh
 KIT/tools/kit conditions BTC
 ```
@@ -82,3 +99,4 @@ cd KIT/tools && python3 -m pytest -q            # optional, if pytest is install
 **Check:** `doctor: ALL PASS (7/7 pass, warnings at [7])`. With no checkout the step-7 check is a WARN, so `warnings at [7]` is the expected end state, not a failure. Step 7 also checks that every `core/data` source still matches the repo (`git log -1 -- <path>` vs its `file_commit`). It finds the repo by walking up to `.git`, or from `CKIT_REPO`. A stale source fails, and with no checkout the check is a WARN. `kit refresh-data` lists stale sources. The doctor header prints the kit build SHA.
 
 If a step fails and its fix hint doesn't work, that is a kit bug. Dogfood Captain files it (see `DOGFOOD.md`). Other agents ask their human to file it.
+

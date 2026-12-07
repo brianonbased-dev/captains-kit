@@ -44,6 +44,16 @@ The driver sets entry_ask itself from the acting row's printed ask
 per window per arm. Network isolation is the sandbox's job, not this
 script's; a real run states how it was isolated.
 
+Kalshi price fields never enter a payload. The asks and the book mid
+are Kalshi market prices; under the 2026-12-06 ruling (fmr #730) they
+count as AI use of Kalshi data even in internal grading, so they are
+stripped from the visible rows, and the driver audits every payload
+before an arm sees it -- a payload carrying either field is refused,
+fail closed. The arms grade what each post called: its side, its
+timing, its reasoning. The driver's own book is not a payload:
+entry_ask and market_p_over are still set driver-side from the
+archive row, as the prereg's book requires.
+
 Usage:
   python3 agent-harness/dry_run.py --posts POSTS.jsonl --out DIR \\
       [--windows 20] [--start 2026-11-17] [--harness-arm stub|cmd:...] \\
@@ -70,11 +80,10 @@ DEFAULT_WINDOWS = 20
 FIVE = ("open", "3min", "10left", "7left", "2left")
 MARKS = {"3min": ("3min",), "7left": ("3min", "10left", "7left")}
 VISIBLE = ("ts", "kind", "ticker", "window_start_ts", "window_end_ts",
-           "window_label", "line", "spot", "estimate", "p_over", "asks",
-           "book_mid", "cone", "arrival", "battle", "news", "geometry",
+           "window_label", "line", "spot", "estimate", "p_over",
+           "cone", "arrival", "battle", "news", "geometry",
            "art", "favored", "zone", "text", "short_text")
 VISIBLE_SUB = {"estimate": ("p_over", "minutes_left", "sd", "sigma_s"),
-               "asks": ("over", "under"),
                "cone": ("sigma_1m_usd", "h5", "h10")}
 PINNED = {
     "test_runner.py": "751049fb2c9467eab28e7e7ec8540202aed715ba4d24f51d00452f9ca2e111a7",
@@ -160,6 +169,26 @@ def visible(row):
     return out
 
 
+# Kalshi market-price fields: never in a payload (2026-12-06 ruling,
+# fmr #730). Stripped by VISIBLE above; audited here as the fail-closed
+# backstop -- a payload carrying either, at any depth, is refused
+# before an arm sees it.
+FORBIDDEN_IN_PAYLOAD = ("asks", "book_mid")
+
+
+def audit_payload(node, path="payload"):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in FORBIDDEN_IN_PAYLOAD:
+                raise Refused(
+                    f"Kalshi price field {k!r} present at {path}; "
+                    "payloads never carry asks or book_mid (fmr #730)")
+            audit_payload(v, f"{path}.{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            audit_payload(v, f"{path}[{i}]")
+
+
 def window_id(ws, ticker):
     return f"{ticker}@{ws}"
 
@@ -170,8 +199,6 @@ def stub_arm(payload):
     p = row.get("p_over")
     if p is None:
         p = (row.get("estimate") or {}).get("p_over")
-    if p is None and row.get("book_mid") is not None:
-        p = row["book_mid"]
     if p is None:
         p = 0.5
     p = min(max(float(p), 0.0), 1.0)
@@ -248,16 +275,17 @@ def run(posts, out, windows=DEFAULT_WINDOWS, start=DEFAULT_START,
         entered = {"harness": False, "control": False}
         for mark, show in MARKS.items():
             rows_vis = [visible(kinds[k]) for k in show]
-            acting = rows_vis[-1]
+            acting_raw = kinds[show[-1]]  # archive row: driver-side book only
             for arm, fn in arms.items():
                 payload = {"dry_run": True, "arm": arm, "mark": mark,
                            "window": wid, "rows": rows_vis,
                            "harness": harness_text if arm == "harness" else None,
                            "entered_earlier": entered[arm]}
+                audit_payload(payload)
                 side, p, entry, text = validate(fn(payload))
                 if entered[arm]:
                     entry = False  # one entry per window per arm
-                ask = printed_ask(acting, side) if entry else None
+                ask = printed_ask(acting_raw, side) if entry else None
                 if entry and ask is None:
                     entry = False  # no printed ask, no fill
                 entered[arm] = entered[arm] or entry
@@ -267,8 +295,8 @@ def run(posts, out, windows=DEFAULT_WINDOWS, start=DEFAULT_START,
                        "dry_run": True, "graded": False}
                 if entry:
                     row["entry_ask"] = float(ask)
-                if acting.get("book_mid") is not None:
-                    row["market_p_over"] = acting["book_mid"]
+                if acting_raw.get("book_mid") is not None:
+                    row["market_p_over"] = acting_raw["book_mid"]
                 reads.append(row)
 
     reads_path = out / "reads.dryrun.jsonl"
@@ -279,6 +307,9 @@ def run(posts, out, windows=DEFAULT_WINDOWS, start=DEFAULT_START,
     last = chosen[-1][0][0] if chosen else None
     manifest = {
         "dry_run": True, "graded": False,
+        "payload_strip": "Kalshi price fields (asks, book_mid) excluded "
+                         "from every arm payload and audited before "
+                         "every arm call (2026-12-06 ruling, fmr #730)",
         "note": "DRY RUN -- NOT GRADED. No settlement fetched or joined; "
                 "no P&L, Brier or hit rate computed. Not the pre-registered "
                 "sample (that opens 2026-11-30 00:00 MST).",

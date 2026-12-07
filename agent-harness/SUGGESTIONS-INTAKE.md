@@ -1,17 +1,18 @@
 # Suggestion intake — the receiving side of §11
 
-`AGENT-HARNESS.md` §11 defines how a reader's agent drafts an
+`AGENT-HARNESS.md` §11 defines how a ride agent drafts an
 improvement suggestion and what the system owes it: grading
 against settlements and replays, never against plausibility,
 and adoption with credit for the ones that survive. This file
-is the other half — where a ferried suggestion lands, what
-happens to it, and how its disposition is recorded. It exists
-so the first suggestion arrives to a protocol, not a void.
+is the other half — run it as written. It exists so the first
+suggestion arrives to a protocol, not a void: where a ferried
+suggestion lands, what happens to it, and how its disposition
+is recorded.
 
 ## Where it lands
 
 One GitHub issue per suggestion, on
-`brianonbased-dev/captains-kit`:
+`brianonbased-dev/fifteen-minute-ride`:
 
 - **Title:** `[suggestion] <the proposed change, in one line>`
 - **Label:** `harness-suggestion`
@@ -25,7 +26,7 @@ One GitHub issue per suggestion, on
 The human ferries it, as §8.4 requires — nothing leaves the
 reader's machine on its own.
 
-## Intake checks (mechanical, on receipt)
+## Intake checks (mechanical — run them on receipt)
 
 1. **Format.** All four fields present (Observation /
    Evidence / Proposed change / Expected effect). One change
@@ -41,8 +42,8 @@ reader's machine on its own.
 
 ## Grading
 
-The proposed change is tested the way everything here is
-tested: against settlements and the saved record. The check
+Test the proposed change the way everything here is tested:
+against settlements and the saved record. The check
 is sized to the claim — a wording or presentation change is
 graded on the posts it would have altered; a change to a
 read, a table, or a printed number needs a replay or a

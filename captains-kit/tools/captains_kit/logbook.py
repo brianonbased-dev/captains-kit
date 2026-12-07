@@ -14,6 +14,7 @@ import hashlib
 import json
 import math
 import os
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -65,24 +66,89 @@ def _hash(obj):
     return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
+_LOCK_STALE_S = 60  # a lockfile older than this is a dead writer's, and is broken
+_LOCK_WAIT_S = 10   # a live writer holds the lock for milliseconds; this is generous
+
+
+def _acquire_lock(d):
+    """Exclusive append lock: a lockfile beside the logbook, O_EXCL.
+
+    _write's read-tail -> append is not atomic; two writers racing it
+    stamped the same seq off the same prev_hash and forked a real
+    logbook (Dogfood Captain's, 2026-12-06). The lock serializes the
+    critical section. A lock older than _LOCK_STALE_S belongs to a
+    writer that died holding it and is broken, by name, here.
+    """
+    lock = d / "logbook.lock"
+    deadline = time.time() + _LOCK_WAIT_S
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            return fd, lock
+        except FileExistsError:
+            try:
+                if time.time() - lock.stat().st_mtime > _LOCK_STALE_S:
+                    lock.unlink()
+                    continue
+            except FileNotFoundError:
+                continue
+            if time.time() > deadline:
+                raise LogbookError("the logbook is locked by another writer; retry in a moment")
+            time.sleep(0.01)
+
+
 def _write(d, entry):
-    rows = _entries(d)
-    entry["seq"] = len(rows) + 1
-    entry["written_at"] = _now().isoformat().replace("+00:00", "Z")
-    entry["prev_hash"] = rows[-1]["hash"] if rows else "genesis"
-    entry["hash"] = _hash(entry)
-    with open(_file(d), "a", encoding="utf-8") as f:
-        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
-    return entry
+    fd, lock = _acquire_lock(d)
+    try:
+        rows = _entries(d)
+        entry["seq"] = len(rows) + 1
+        entry["written_at"] = _now().isoformat().replace("+00:00", "Z")
+        entry["prev_hash"] = rows[-1]["hash"] if rows else "genesis"
+        entry["hash"] = _hash(entry)
+        with open(_file(d), "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        return entry
+    finally:
+        os.close(fd)
+        lock.unlink(missing_ok=True)
+
+
+def chain_status(d):
+    """The chain's verdict, in three words: ok, break, or fork.
+
+    A FORK is the concurrent-append shape: a row whose seq and
+    prev_hash both duplicate an earlier row's — two writers raced
+    the append before the lock existed. It is not an edit: both
+    rows' hashes verify. A BREAK is everything else (a hash that
+    does not recompute, a prev_hash that points nowhere it
+    should): the tamper verdict. Returns {"status", "at_seq",
+    "fork_rows"} — at_seq is the duplicated seq for a fork, the
+    failing row's position for a break, None when ok.
+    """
+    prev = "genesis"
+    seen = {}  # seq -> (position, prev_hash)
+    for i, e in enumerate(_entries(d), 1):
+        if _hash(e) != e.get("hash"):
+            return {"status": "break", "at_seq": i, "fork_rows": None}
+        if e.get("prev_hash") != prev or e.get("seq") != i:
+            prior = seen.get(e.get("seq"))
+            if prior and prior[1] == e.get("prev_hash"):
+                return {"status": "fork", "at_seq": e.get("seq"),
+                        "fork_rows": [prior[0], i]}
+            return {"status": "break", "at_seq": i, "fork_rows": None}
+        seen[e["seq"]] = (i, e.get("prev_hash"))
+        prev = e["hash"]
+    return {"status": "ok", "at_seq": None, "fork_rows": None}
 
 
 def verify_chain(d):
-    prev = "genesis"
-    for i, e in enumerate(_entries(d), 1):
-        if e.get("prev_hash") != prev or _hash(e) != e.get("hash") or e.get("seq") != i:
-            return False, i
-        prev = e["hash"]
-    return True, None
+    st = chain_status(d)
+    if st["status"] == "ok":
+        return True, None
+    if st["status"] == "fork":
+        return False, st["fork_rows"][1]
+    return False, st["at_seq"]
 
 
 def setup(d):
@@ -132,10 +198,10 @@ def _agent_for(entry, d):
 
 
 def append(entry, path=None):
-    """Append one entry. entry["type"] in {setup, read, settle, note}."""
+    """Append one entry. entry["type"] in {setup, read, settle, note, attempt}."""
     d = logbook_dir(path)
     if not isinstance(entry, dict) or "type" not in entry:
-        raise LogbookError("entry must be an object with a 'type' (setup | read | settle | note)")
+        raise LogbookError("entry must be an object with a 'type' (setup | read | settle | note | attempt)")
     if any(k in entry for k in ("written_at", "hash", "prev_hash", "seq")):
         raise LogbookError("the Logbook stamps its own time and hash; remove written_at/hash/prev_hash/seq")
     t = entry["type"]
@@ -149,6 +215,33 @@ def append(entry, path=None):
         if s.get("agent") is not None:
             _check_agent(s["agent"])
         return _write(d, {"type": "setup", "setup": s, "reason": entry.get("reason")})
+
+    if t == "attempt":
+        # A door attempt, journaled as what it is (Joseph's catch on the
+        # Captain's fork, 2026-12-06): the row carries the door's answer,
+        # so it can only be written after the answer exists, and a
+        # refused attempt reads as a refusal — never as an operative
+        # open wearing the same form. An attempt without the door's
+        # answer is not an attempt record and is refused here.
+        if not entry.get("ticker") and not entry.get("round"):
+            raise LogbookError("an attempt needs a 'ticker' or a 'round' — the thing attempted")
+        status = entry.get("door_status")
+        missed = entry.get("stage") == "missed"
+        if missed:
+            # A round never attempted (the coach's audit, 2026-12-06: the
+            # 10:30 PM round had no rows at all). It logs as its own row —
+            # silence is not a record — and it carries no door_status,
+            # because no door call was ever made.
+            if status is not None:
+                raise LogbookError("a missed round carries no 'door_status' — no door call was made")
+        elif not isinstance(status, int):
+            raise LogbookError("an attempt needs 'door_status' — the door's answer, recorded after it returns")
+        e = {"type": "attempt", "door_status": status,
+             "refused": bool(isinstance(status, int) and status >= 400),
+             "missed": missed,
+             "ticker": entry.get("ticker"), "round": entry.get("round"),
+             "stage": entry.get("stage"), "text": (entry.get("text") or "").strip() or None}
+        return _write(d, e)
 
     if t == "note":
         text = (entry.get("text") or "").strip()
@@ -247,6 +340,7 @@ def read(path=None, last=50):
     d = logbook_dir(path)
     rows = _entries(d)
     ok, bad = verify_chain(d)
+    cst = chain_status(d)
     settles = {r["ticker"]: r for r in rows if r["type"] == "settle"}
     reads = [r for r in rows if r["type"] == "read"]
     pos = [r for r in reads if r["side"] != "sit_out"]
@@ -263,6 +357,8 @@ def read(path=None, last=50):
     summary = {
         "logbook_path": str(_file(d).resolve()),
         "chain_ok": ok, "chain_break_at_seq": bad,
+        "chain_status": cst["status"],
+        "chain_fork_rows": cst["fork_rows"],
         "setup": setup(d) or DEFAULT_SETUP,
         "bankroll_dollars": bankroll(d),
         "windows_read": len(windows), "positions": len(pos), "sit_outs": len(sat_out),
@@ -274,6 +370,9 @@ def read(path=None, last=50):
         "brier_market_same_rows": round(sum(mbriers) / len(mbriers), 4) if mbriers else None,
         "brier_n": len(briers),
         "notes": sum(1 for r in rows if r["type"] == "note"),
+        "attempts": sum(1 for r in rows if r["type"] == "attempt"),
+        "refused_attempts": sum(1 for r in rows if r["type"] == "attempt" and r.get("refused")),
+        "missed_rounds": sum(1 for r in rows if r["type"] == "attempt" and r.get("missed")),
         "small_sample_warning": len(settles) < record.MIN_N,
     }
     # By-author split (#228): only when more than one author is

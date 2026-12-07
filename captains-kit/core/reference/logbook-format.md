@@ -31,6 +31,17 @@ _Implemented by `tools/captains_kit/logbook.py`. File: `<logbook_dir>/logbook.js
 
 // note: a free mindset note; marked post_settlement if written after close_time
 {"type":"note","text":"Boredom in the dead sit; skipped the 10left."}
+
+// attempt: a door attempt (e.g. a marker-game open), journaled AFTER the door answers.
+// door_status is required — an attempt without the door's answer is refused by the tool —
+// and a refused attempt (door_status >= 400) is stamped "refused": true. A refused attempt
+// never writes as an operative open; the chain and any grader tell them apart by the row
+// itself, with no human gloss.
+{"type":"attempt","round":"BTC-1796621400","stage":"open","door_status":422,"refused":true,"text":"marker-game open"}
+
+// a round never attempted logs as its own row too — silence is not a record. stage
+// "missed" carries NO door_status (no door call was made) and is stamped "missed": true.
+{"type":"attempt","round":"BTC-1796622300","stage":"missed","missed":true,"text":"no wake; round unplayed"}
 ```
 
 ## Rules the tool can't enforce (the honor part)

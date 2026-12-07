@@ -77,6 +77,20 @@ drafted suggestion — is the agent's job, not the human's.
 
 ## 3. The game
 
+**RESUMED on the house line (2026-12-07).** The pause is
+lifted: the game plays on the house's own record now — marks
+and paper settle on the house line (the house reader's average
+struck at the window's open, its final-minute average
+settling). Rounds played before the pause, on the venue-priced
+record, stay history only — their notes and grades are not to
+be cited, and the cone move rule stands again with the game.
+The resumption is a trial: the house line's shadow grade runs
+in parallel, and if the grade fails the line the pause
+returns. Where the section below names the venue era (the
+Kalshi market, the BRTI settlement), this note supersedes it:
+the game's rounds settle on the house line now. The body's
+full re-cut rides the next harness amendment.
+
 Each round is a 15-minute window on Kalshi's KXBTC15M market.
 
 - Shortly after a round opens, Kalshi posts **the
@@ -1215,3 +1229,4 @@ All in `brianonbased-dev/fifteen-minute-ride`:
 _If a number you need is not in §5 or in a post, the honest
 answer is that the record doesn't have it yet. That answer has
 never lost anyone money._
+

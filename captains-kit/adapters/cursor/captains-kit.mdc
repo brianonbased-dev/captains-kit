@@ -8,9 +8,9 @@ alwaysApply: false
 
 Start at `KIT/ONBOARDING.md`, then read `KIT/core/KIT.md`. Setup: `KIT` is the absolute path of your kit folder (the folder holding `ONBOARDING.md`); if `tools/kit` is not executable, run it as `sh $KIT/tools/kit`.
 
-**Load token:** `ckit-load-cursor-feb46f52`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family cursor --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
+**Load token:** `ckit-load-cursor-f6bca802`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family cursor --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
 
-**Tools:** add the server to `.cursor/mcp.json` (ONBOARDING step 3 JSON, under `mcpServers`). The agent then sees `fee`, `flip_lookup` (basis: Coinbase open), `line_lookup` (basis: Kalshi strike), `seam_lookup`, `logbook_append`, `logbook_read`, `journal_note`, `conditions`, `number_audit`, `xlate` and `kit_doctor`. Price given as a multiple (9x), or as a move between multiples? Call `xlate` (`kit xlate '9x to 4x'`) — don't do the conversion yourself. A falling multiple means the contract gained value. Without MCP, run `KIT/tools/kit <command>` in the terminal. For the line-basis hold rate: `kit flip <minutes_left> <distance_pct> --basis line` (e.g. `kit flip 2 0.15 --basis line`).
+**Tools:** add the server to `.cursor/mcp.json` (ONBOARDING step 3 JSON, under `mcpServers`). The agent then sees all 13 registry tools: `fee`, `xlate`, `flip_lookup` (basis: Coinbase open), `line_lookup` (basis: Kalshi strike), `seam_lookup`, `logbook_append`, `logbook_read`, `journal_note`, `conditions`, `number_audit`, `kit_doctor`, `mark_append` and `mark_read`. Price given as a multiple (9x), or as a move between multiples? Call `xlate` (`kit xlate '9x to 4x'`) — don't do the conversion yourself. A falling multiple means the contract gained value. Without MCP, run `KIT/tools/kit <command>` in the terminal. For the line-basis hold rate: `kit flip <minutes_left> <distance_pct> --basis line` (e.g. `kit flip 2 0.15 --basis line`).
 
 **Where Cursor goes deeper:**
 - `@`-reference `core/reference/*.md` and `core/data/*.json` directly in chat. They are plain files.

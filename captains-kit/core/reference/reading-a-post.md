@@ -57,5 +57,5 @@ chart you did not see.
 - News, the stats behind the read (each with its n), and on the 2left post, the next line.
 
 ## The receipts
-- The pinned guide (`calls/guide/HOW-WE-PLAY.md`), the daily scorecard, and the archive (`data-backup` snapshots) are public. Any claim here can be checked against the record.
+- The pinned guide (`calls/guide/HOW-WE-PLAY.md`), the daily scorecard, and the archive (`data-backup` snapshots) are the record. Check any claim here against them.
 - Each post carries an ID line (ticker, slot, line, timestamp, engine build) from PR #142 on. Log it with every read.

@@ -1,6 +1,6 @@
 # Harness run — the reads delivery spec (Kit & Harness desk, 2026-12-02)
 
-Commission: Joseph, 2026-12-02. The stall
+Commission: Joseph, approved in main chat 2026-12-02. The stall
 this spec closes, plainly: the harness run opened 2026-11-30 and
 has no READS.jsonl anywhere, because no delivery surface was ever
 specced — the prereg says the rig collects the reads and never
@@ -15,7 +15,7 @@ transport modes declared on the face, the same store either way.
 
 ## 1. Where the reads land
 
-One path, in the ride repo (`brianonbased-dev/fifteen-minute-ride`):
+One path, in this repo:
 
   `agent-harness/runs/2026-11-30/READS.jsonl`
 
@@ -30,7 +30,7 @@ harness arm's mindset notes, pattern hypotheses, setup record,
 and end-of-test knowledge store — the prereg's Outputs list)
 travel the same road into the same directory at test end.
 
-The grading side reads only from this path on the ride repo's main branch. A reads file
+The grading side reads only from this path on main. A reads file
 anywhere else — a box directory, a chat paste that never landed,
 another branch — is not the run's reads.
 
@@ -50,8 +50,8 @@ first batch:
   subject's file and the freeze would break the chain of custody
   the freeze exists to prove.
 - **Ferry.** If the lane cannot push to the repo, each batch
-  travels as ONE paste through the lane's session:
-  the lane posts the batch on issue #419 as a single
+  travels as ONE paste through the lane's session with the
+  house: the lane posts the batch on issue #419 as a single
   JSONL block, with the batch's row count and its sha256 printed
   in the same comment. The rig operator (Kit & Harness desk)
   writes what it received, byte-exact, to the named path by PR,
@@ -65,11 +65,11 @@ either side; a correction is a new row's business only where the
 prereg allows one, and the prereg allows none — a wrong row is
 graded as written.
 
-Counting: the rig operator counts delivered eligible windows from the
+Counting: the desk counts delivered eligible windows from the
 landed rows (a window counts when both arms' reads are present;
 final eligibility is the prereg's and the runner's to judge at
-grade time — the rig operator's count is a transport count that fires
-the freeze trigger). When the count reaches 200, the rig operator runs
+grade time — the desk's count is a transport count that fires
+the freeze trigger). When the count reaches 200, the desk runs
 the freeze on the landed file and the collection is complete,
 whatever batch boundary it falls inside.
 
@@ -112,8 +112,34 @@ that was missing.
 
 ## 5. The ask, on the record
 
-Issue #419 in the ride repo is the delivery issue: the lane declares its mode
+Issue #419 is the delivery issue: the lane declares its mode
 there and, in ferry mode, posts its batches there. The first
 batch — whatever reads exist today — is the next thing the run
 needs from the lane. Everything downstream of it (the freeze,
 the grade, the verdict) is already built and waiting.
+
+## 6. The prompt strip (2026-12-06 — the Lawyer's ruling, fmr #730)
+
+The Kalshi asks inside the replay prompts count as AI use of
+Kalshi data, even for internal grading. No reads generation under
+this spec — replay or live — sends a model a payload carrying
+Kalshi price fields: the asks and the book mid are the named
+fields. What is graded is what each post called: its side, its
+timing, its reasoning.
+
+The pipeline enforces the strip fail-closed, not by care: the
+driver (`agent-harness/dry_run.py`) excludes both fields from the
+visible rows and audits every payload before an arm sees it — a
+payload carrying either field, at any depth, is refused. Any other
+generation path used for this run must apply the same strip and
+run the same audit, and show both on its delivery.
+
+The driver's own book is not a payload: `entry_ask` and
+`market_p_over` are still set driver-side from the archive rows by
+house code, as the prereg's book requires. The strip governs what
+a model is shown, never the house's own accounting.
+
+Intake consequence: a batch whose generation cannot show the strip
+and the audit applied does not count toward the sample, and the
+freeze does not run on it. Zero batches have been delivered under
+this spec to date; the 2026-12-14 stop is unchanged.

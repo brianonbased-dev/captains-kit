@@ -39,10 +39,17 @@ Rules enforced here:
 - Shape (added 2026-12-04, the instruction benchmark's limit-play verdict,
   PR #655 — the rules were instruction text only; now the record enforces
   them at the door every agent travels): a seat places at most MAX_MARKS
-  marks per round; a place counts only if its server stamp falls inside
-  the commit window — the round's first COMMIT_S seconds ("marks
-  committed by end of minute 1"); each mark carries at most MAX_MOVES
-  moves. Each refusal is a MarkError and nothing is written.
+  marks per round; each mark carries at most MAX_MOVES moves. Each
+  refusal is a MarkError and nothing is written.
+- The commit window (amended 2026-12-06, Joseph's ruling — "there
+  shouldn't be a block when agents are late"): a place is accepted at
+  any stamp before the round's close (the close fence in ``_stamp``
+  stands — postdiction stays impossible), and its row carries
+  ``elapsed_s``, the placement second on the store's own stamp.
+  COMMIT_S is the on-time LINE, not a refusal: the grade reads the
+  stamp and prices every open on placement-second terms, reporting
+  opens past the line (elapsed_s > COMMIT_S) as the late class
+  (scoring amendment, PR #847 as corrected by PR #849).
 - Transport (Step 3's door, round-trip spec §6): a row written through
   the door carries ``transport`` — "link" (the seat's agent called the
   door with its token) or "ferry" (the rider carried the play through
@@ -73,7 +80,9 @@ import time
 from pathlib import Path
 
 WINDOW_S = 900
-COMMIT_S = 60
+COMMIT_S = 60  # the on-time line: elapsed_s past it reads as a late
+# open on the grade's face (PR #847/#849) — a line, not a refusal
+# (Joseph's ruling, 2026-12-06)
 MAX_MARKS = 3
 MAX_MOVES = 3
 SOURCES = ("person", "agent", "system")
@@ -275,10 +284,6 @@ class MarkStore:
             raise MarkError("source must be person | agent | system")
         stamp = self._stamp(rid, "mark")
         _, _, open_ts, _ = parse_round(rid)
-        if stamp["server_ts"] >= open_ts + COMMIT_S:
-            raise MarkError(f"refused: marks are committed by the end of minute 1 — round {rid} "
-                            f"opened at {open_ts}, its commit window closed at {open_ts + COMMIT_S}, "
-                            f"and this place was stamped at {stamp['server_ts']:.3f}")
         n = sum(1 for r in self.rows() if r.get("type") == "place"
                 and r.get("round_id") == rid and r.get("seat") == seat)
         if n >= MAX_MARKS:
@@ -286,6 +291,7 @@ class MarkStore:
                             f"{seat} already has {n} in round {rid}")
         row = {"type": "place", "round_id": rid, "asset": asset, "window_end_ts": end,
                "seat": seat, "source": source, "mark_id": f"{rid}/{seat}/{n + 1}",
+               "elapsed_s": round(stamp["server_ts"] - open_ts, 3),
                "price": _price(price), "ts": stamp["server_ts"] if ts is None else float(ts),
                "note": _text(note, "note"), "exit_line": _text(exit_line, "exit_line"),
                "mindset_note": _text(mindset_note, "mindset_note")}

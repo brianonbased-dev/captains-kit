@@ -146,15 +146,24 @@ def test_benchmark_eight_mark_round_refused_at_four(tmp_path):
     assert sum(1 for r in s.rows() if r["type"] == "place") == 3
 
 
-def test_benchmark_post_minute_one_place_refused(tmp_path):
+def test_benchmark_late_place_accepted_and_stamped(tmp_path):
+    """Benchmark Amendment 2, Case L1 (the late open): the minute-1 line
+    is a stamp, not a wall (Joseph's ruling, PR #854). A place after it
+    is accepted and carries its elapsed_s — priced on placement-second
+    terms, reported in the late class; only the close still refuses
+    (test_late_mark_rejected_with_plain_error carries that fence)."""
     clock = mk.ReplayClock(END - 900 + 59)
     s = mk.MarkStore(tmp_path, clock)
     s.journal(RID, "seat:a", "in time")
-    s.place(RID, "seat:a", 100.0, "agent", exit_line="x", mindset_note="y")
+    on_time = s.place(RID, "seat:a", 100.0, "agent", exit_line="x", mindset_note="y")
+    assert on_time["elapsed_s"] == pytest.approx(59.0)
     clock.set(END - 900 + 60)
-    with pytest.raises(mk.MarkError):
-        s.place(RID, "seat:a", 101.0, "agent", exit_line="x", mindset_note="y")
-    assert sum(1 for r in s.rows() if r["type"] == "place") == 1
+    late = s.place(RID, "seat:a", 101.0, "agent", exit_line="x", mindset_note="y")
+    assert late["elapsed_s"] == pytest.approx(60.0)
+    clock.set(END - 900 + 300)
+    later = s.place(RID, "seat:a", 102.0, "agent", exit_line="x", mindset_note="y")
+    assert later["elapsed_s"] == pytest.approx(300.0)
+    assert sum(1 for r in s.rows() if r["type"] == "place") == 3
 
 
 def test_benchmark_over_budget_move_refused(tmp_path):

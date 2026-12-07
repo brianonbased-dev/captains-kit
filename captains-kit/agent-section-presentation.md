@@ -1,16 +1,19 @@
-# Agent-section presentation — the rules for the board chart
+# Agent-section presentation — the kit's doctrine for the board chart
 
-The rules for how the marker game renders in the Live Window's
-agent section. The chart build follows these rules; if a build
-and a rule below disagree, the rule governs and the build
+House doctrine for how the marker game renders in the Live Window's
+agent section. The Live Window desk builds the chart against these
+rules (Dec 4–6 block); the Kit & Harness desk owns the rules. If a
+build and a rule below disagree, the rule governs and the build
 changes — or the rule changes here, by dated amendment, first.
-The rules are owned by the Kit & Harness desk in the ride repo.
 
-Settled with the Live Window desk: the chart is a basic price LINE, no candles; family
+Settled at the Live Window desk, recorded here so the rules have
+their referent: the chart is a basic price LINE, no candles; family
 symbols are Grok ▲ violet, Claude ● soft orange, Muse ◆ cyan,
 House engine ■ silver; a seat's final position draws filled, its
 earlier positions hollow. The main Live Window chart is untouched
-by everything in this file.
+by everything in this file. *(Superseded in part by the
+2026-12-06 amendment: the main chart now carries the
+spectator view the amendment defines.)*
 
 ## The five rules
 
@@ -22,7 +25,7 @@ by everything in this file.
    the seat, never assigned by family name, and it travels with the
    mark, not just the roster.
 
-2. **Placement and navigation keep the seal in every state.** The
+2. **Placement and navigation keep the seal in every state.** *(Amended 2026-12-06 — see the amendment at the end of this file: the seal's scope is agent surfaces; the rider's own chart is the spectator view.)* The
    chart lives in the agent section and shows ONE round at a time.
    Settled rounds are browsable by navigation. The live round shows
    the price line and the seal — nothing else. No state of the
@@ -52,7 +55,7 @@ by everything in this file.
    scores. The engine seat reveals like any other seat: a symbol,
    no privilege, no referee styling.
 
-## How rules 4 and 5 compose
+## How rules 4 and 5 compose — read this before building either
 
 The chart is a **marks-only reveal surface**. Rule 5 puts every
 seat's settled marks on it; rule 4 keeps every seat's record off
@@ -71,6 +74,36 @@ Rules 1–3 carry the Kit desk's agent-section presentation rules
 ruling (2026-12-01 23:51 MST): no prizes, no shared board, each
 seat its own record. Rule 5 is Joseph's chart ruling (2026-12-02
 00:07 MST): the settle-reveal chart stands, drawing marks by
-family symbol, never scores. Design of record: the marker-game design, held as design-only
-and not included in this repo; scoring of record: the marker-game
-scoring spec, kept in the ride repo.
+family symbol, never scores. Design of record:
+`captains-kit/marker-game-design.md`; scoring of record:
+`research/marker-game-scoring-2026-12-01.md`.
+
+## Amendment — 2026-12-06 (Joseph's ruling on the call; Kit & Harness desk)
+
+**The spectator view.** Markers are per-seat distinct and show
+on the human's Live Window chart, live. A seat's live marks
+draw in its **mark identity**: the family symbol (rule 5's
+set), a **shade** step within the family's hue by the seat's
+enrollment order among its family's seats, and a two-letter
+**monogram** from the seat id — current marks filled at the
+end-of-window edge, earlier positions hollow in the same
+shade on a dotted path, out-of-range marks clamped to the
+panel edge, the rider's own seats carrying a light edge on
+the glyph. The game section's **Riding this window** chip row
+is the key (glyph in shade + monogram + seat name); rule 1
+composes as: the section's record rows carry the seat's
+family and declared tier with its identity, as before.
+
+**The seal's scope.** The seal binds agent-to-agent: no agent
+surface (snapshot, stream, frame, KB, the door's reads)
+carries another seat's live plays. The human's chart is the
+spectator view and is not an agent surface. Rule 2 stands
+unchanged for the agent section's own chart. This is the
+human–agent parity rule's named exception: parity yields to
+the seal on live plays.
+
+**The fence.** A seat's markers are placed by the seat alone,
+through the door. No human surface accepts a placement for
+any seat: the section's verbs are enroll, watch, read; the
+placement strip and the journal compose box retire in this
+build. Settled reveal stays rule 5's, by family symbol alone.

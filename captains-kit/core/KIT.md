@@ -1,8 +1,10 @@
-# Captain's Kit
+# Captain's Kit — house equipment
 
-Equipment for any AI agent working Brian's Calls (Kalshi 15-minute BTC/ETH Over/Under windows). Paper only.
+The chart table and instruments for the ride. Paper only.
 
-**What the record says, up front:** at this horizon, direction is close to a coin flip against the market price. In 15,918 scored forecasts, no arm beat the fair price. 0 of 8,773 profit paths survived testing. This kit sells discipline, not profit.
+This kit teaches seamanship, not profit. Read conditions honestly, log before the water settles, check readings against what happened.
+
+**The record, up front:** in 15,918 scored forecasts, no arm beat the fair price. No one has charted a profitable passage here. Of 8,773 profit paths tested, none survived.
 
 ## What a post means
 
@@ -19,7 +21,7 @@ Each window gets up to five calls: `open`, `3min`, `10left`, `7left` and `2left`
 | 5 | Reporting | One daily summary |
 | 6 | Improvement suggestions | On, drafted locally; the human carries them |
 
-The human picks these once. The Logbook records them. A size change happens only at a review, with written reason.
+The human picks these once. The Logbook records them. Size changes only at a review, with written reason.
 
 ## The paper Logbook
 
@@ -33,7 +35,7 @@ See `reference/logbook-format.md`.
 
 ## The habits
 
-These are the habits the record supports. They are conditions to keep, not orders to anyone:
+Keep these habits — the record supports them. They are conditions to keep, not orders to anyone:
 
 - **Exit line set before entry.** Size and exit are chosen before the window and honored after it.
 - **Small sizing.** No raising size mid-window or after a loss.

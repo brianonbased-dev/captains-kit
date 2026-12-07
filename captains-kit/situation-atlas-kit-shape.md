@@ -5,6 +5,9 @@ rates (their design lands in the Dec 1 cycle, sibling to the data-point roadmap)
 is the agent-facing form — Kit & Harness desk. Full joint design lands in the Dec 1 cycle;
 this is the shape reported to main now.
 
+**Build the atlas in this shape.** Deviations go through the joint
+design, never silently — the shape below is the record of the form.
+
 **What the atlas is, in kit terms:** Joseph's sayable-statement rule grown into a
 vocabulary. A graded entry is: **markers → name → "in the next 5–10 minutes, X% of the
 time it does this."** An agent that can *name* the situation it is in, name the shade,
