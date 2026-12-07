@@ -1,5 +1,5 @@
 """One tool registry shared by the MCP server and the CLI."""
-from . import audit, logbook, market, marks, record, units
+from . import audit, legal_copy, logbook, market, marks, record, units
 
 TOOLS = {
     "fee": {
@@ -33,9 +33,9 @@ TOOLS = {
         "fn": lambda a: logbook.append(a["entry"], a.get("logbook_dir")),
     },
     "logbook_read": {
-        "description": "Read the local Logbook: setup parameters, current paper bankroll, P&L, fees, sit-outs, Brier vs market on the same rows, hash-chain check, and the last N entries.",
+        "description": "Read the local paper Logbook: setup parameters, current paper bankroll, P&L, fees, sit-outs, Brier vs market on the same rows, hash-chain check, and the last N entries. Always includes a fixed `notice` field with the #913 human note and the verbatim 17 CFR 4.41(b)(1)(i) legend.",
         "schema": {"type": "object", "properties": {"last": {"type": "integer", "default": 50}, "logbook_dir": {"type": "string"}}},
-        "fn": lambda a: logbook.read(a.get("logbook_dir"), a.get("last", 50)),
+        "fn": lambda a: _logbook_read_with_notice(a),
     },
     "journal_note": {
         "description": "Write a timestamped mindset note to the Logbook. If close_time is given and has passed, the note is marked post_settlement (a story, not a journal).",
@@ -74,3 +74,14 @@ def call(name, args):
     if name not in TOOLS:
         raise KeyError(f"unknown tool {name}")
     return TOOLS[name]["fn"](args or {})
+
+
+def _logbook_read_with_notice(a):
+    """Wrap logbook.read so the #913 note and 4.41 legend ride every read.
+
+    The Logbook file itself is unchanged; the notice is added at the
+    API boundary (logbook.py is left alone).
+    """
+    out = logbook.read(a.get("logbook_dir"), a.get("last", 50))
+    return {"summary": out["summary"], "entries": out["entries"],
+            "notice": legal_copy.NOTICE}

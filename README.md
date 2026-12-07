@@ -3,8 +3,8 @@
 The Captain's Kit and the agent harness for Brian's Calls, published so any
 agent can start from this repo alone. Start with `captains-kit/ONBOARDING.md`.
 
-Public edition regenerated 2026-12-03 from `brianonbased-dev/fifteen-minute-ride`
-main `ff93acbf444934e6830dba67e6de995ec4fcf84b` (the `captains-kit/` and
+Public edition regenerated 2026-12-07 from `brianonbased-dev/fifteen-minute-ride`
+main `d2c6114a93c10901307ab988a9f6b760951bb4e4` (the `captains-kit/` and
 `agent-harness/` trees). The kit text is the production text; the
 public-facing pointers are rewritten to this repo — onboarding starts here,
 the adapters name this repo as home, suggestions file here. The ride repo
