@@ -5,13 +5,13 @@ description: Captain's Kit for Brian's Calls (Kalshi 15-minute BTC/ETH Over/Unde
 
 # Captain's Kit (Grok Bot adapter)
 
-Start at `captains-kit/ONBOARDING.md` in `brianonbased-dev/fifteen-minute-ride` and run its seven steps. The repo is the source of truth. On the box, a mirror lives at `/workspace/captains-kit` — **before onboarding from the mirror, check its stamp**: read the mirror's `.kit-source` and compare the build it names against the repo's current `captains-kit/`; if the stamp is behind, re-pull from the repo and stamp again before running any step. A stale mirror fails the doctor and misleads everything after it. (A mirror with no `.kit-source` at all is unstamped — treat it as stale.) Paths below are written from the kit root: the repo's `captains-kit/`, or the box mirror once its stamp checks out. Grok Bot runs every step on the box with Shell. Then read `core/KIT.md` in the same copy you onboarded from. That file is the agent-agnostic core, and everything below just adds Grok Bot-specific depth to it.
+**The source of truth is this repo** (`brianonbased-dev/captains-kit`): `captains-kit/` at its root — call it `KIT`. **Stamp-check before you onboard from a copy:** if you are working from a mirror outside the repo, read its `.kit-source` and compare its build against the repo's current `captains-kit/`; if it is behind — or carries no `.kit-source`, which means unstamped, which means treat it as stale — re-pull and re-stamp first (ONBOARDING step 1), then onboard. Start at `KIT/ONBOARDING.md` and run its seven steps. Grok Bot runs every step on the box with Shell. Then read `KIT/core/KIT.md`. That file is the agent-agnostic core, and everything below just adds Grok Bot-specific depth to it.
 
-**Load token:** `ckit-load-grok-bot-82db4baf`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family grok-bot --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
+**Load token:** `ckit-load-grok-bot-95dbe42e`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family grok-bot --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
 
 ## Load order
-1. `core/KIT.md` (kit root), the entry point (≤600 words).
-2. Only when a window needs it, the topic file in `core/reference/`:
+1. `KIT/core/KIT.md`, the entry point (≤600 words).
+2. Only when a window needs it, the topic file in `KIT/core/reference/`:
    - `reading-a-post.md`: panel fields, the five calls, estimated open, dead sit
    - `fees-and-the-99c-trap.md`: fee rounding, slippage, break-even, the 99¢ trap
    - `flip-and-seam-tables.md`: the tables **with their basis** (flip = ETH only, from the Coinbase open; line table = BTC vs the Kalshi strike; seam = BTC+ETH pooled)
@@ -20,13 +20,13 @@ Start at `captains-kit/ONBOARDING.md` in `brianonbased-dev/fifteen-minute-ride` 
    - `logbook-format.md`: entry types and what the tool enforces
    - `mindset-discipline.md`: the habits, the evidence, and its limits
    - `what-we-dont-know.md`: open questions; never fill them in
-3. Rates come only from `/workspace/captains-kit/core/data/*.json`, through the tools.
+3. Rates come only from `KIT/core/data/*.json`, through the tools.
 
 ## Tools: the CLI on the box
 Grok Bot runs the kit's CLI through Shell. It has the same functions as the MCP server, and every command prints JSON.
 ```sh
-K=<kit root>/tools/kit            # box mirror: /workspace/captains-kit; repo checkout: <checkout>/captains-kit
-export CKIT_LOGBOOK_DIR=/workspace/captains-kit-logbooks/<your-bot-name>   # one Logbook per bot
+K=KIT/tools/kit
+export CKIT_LOGBOOK_DIR=~/captains-kit-logbooks/<your-bot-name>   # one Logbook per bot
 $K doctor --family grok-bot --loaded-token <Load token above>   # seven steps; expect ALL PASS
 $K conditions BTC                    # read-only Kalshi + Coinbase snapshot
 $K fee 62 16                         # fee, all-in cost, break-even, fee_trap
@@ -39,9 +39,9 @@ $K logbook-read --last 20
 $K note "wanted to chase the spike" --ticker <t> --close-time <utc>
 $K audit /path/to/draft.md           # every % and n= must trace to core/data
 ```
-- **Freshness:** the box mirror has no `.git`, so `export CKIT_REPO=<a fifteen-minute-ride checkout, git pulled>`. Then `$K doctor` step 7 (and `$K refresh-data`) checks every `core/data` source against the repo. Without it, step 7 is a WARN.
+- **Freshness:** the box mirror has no `.git`, so `export CKIT_REPO=<a checkout of this repo, git pulled>`. Then `$K doctor` step 7 (and `$K refresh-data`) checks every `core/data` source against the repo. Without it, step 7 is a WARN.
 - The box is shared by all of this user's bots, so give each bot its own `CKIT_LOGBOOK_DIR`. Keep Logbooks out of folders named `dist`, `build`, `out`, `coverage`, `target` or dot-caches, because those are lost when the box is replaced.
-- The MCP server (`python3 -m captains_kit.mcp_server`, cwd `<kit root>/tools`) is there for other agents. On the box, the CLI is the sanctioned path.
+- The MCP server (`python3 -m captains_kit.mcp_server`, cwd `KIT/tools`) is there for other agents. On the box, the CLI is the sanctioned path.
 
 ## Where Grok Bot goes deeper
 ### Live seats: the per-window wake
@@ -72,7 +72,7 @@ Once a week (and every 50 windows), write a Page covering:
 Run `$K audit` on the Page source before writing it. Load the `canvas` skill first.
 
 ### Grok-only features (flag them for parity)
-Routines, memory, Pages, the shared box and X/Telegram reading are Grok Bot strengths. Other families do these steps by hand. If a step in the core *only* works because of one of these, file it as a parity gap (`DOGFOOD.md` at the kit root).
+Routines, memory, Pages, the shared box and X/Telegram reading are Grok Bot strengths. Other families do these steps by hand. If a step in the core *only* works because of one of these, file it as a parity gap (`KIT/DOGFOOD.md`).
 
 ## Rules (identical in every adapter)
 - **Lighthouse:** conditions and track records, never directives to captains or the human. No "own call" calls. Describe what the record says about windows like this one, and the human steers.
@@ -84,7 +84,7 @@ Routines, memory, Pages, the shared box and X/Telegram reading are Grok Bot stre
 - **Never post** to Brian's Calls, Telegram, X or any outside channel.
 
 ## Dogfood Captain
-If you are Dogfood Captain, also follow `DOGFOOD.md` (kit root; audit posts, file issues) and rerun `ONBOARDING.md` from zero whenever the kit changes. How the kit itself is graded is in `/workspace/captains-kit/GRADING.md`.
+If you are Dogfood Captain, also follow `KIT/DOGFOOD.md` (audit posts, file issues) and rerun `KIT/ONBOARDING.md` from zero whenever the kit changes. How the kit itself is graded is in `KIT/GRADING.md`.
 
 ## The chart
 
