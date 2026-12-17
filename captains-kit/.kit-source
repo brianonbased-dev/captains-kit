@@ -1,0 +1,13 @@
+{
+ "repo": "brianonbased-dev/fifteen-minute-ride",
+ "kit_commit": "aa051cc+9bcdfec",
+ "head": "d2c6114+9bcdfec",
+ "data_manifest": {
+  "core/data/fees.json": "4ba0d25a12a2b5bd2d32415f3b372bce0b6a44d07ca6e82124ae0077c7565ee8",
+  "core/data/flip_grid.json": "7778456f575b233cffec36894da33e40510c32164c9282283e1183b693cf876c",
+  "core/data/line_direction.json": "1751b0cdf868d6bcb721255ae2165df2cb0f8bd54e9da12151f0255215e3abd5",
+  "core/data/record.json": "ec49bedf763173152d829a2639efd18042a479107ee32cb3a9707982b3ca66e1",
+  "core/data/seam_bands.json": "fe7aefad7d6f88f81633a81ff7af23eaaa706c8d1596e06fb9ea02365486bc3b",
+  "core/data/tier_rates.json": "8e65c8abf1c5e98f9b8786d2d8662617764f3873f2db375d60c54417fce717d1"
+ }
+}

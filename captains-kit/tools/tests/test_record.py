@@ -78,8 +78,11 @@ def test_every_data_file_has_source_and_commit():
 
 
 def test_tier_rates_have_n_at_least_30():
+    # Every tier rate was withdrawn on 2026-12-17 (test_tier_rates_withdrawn.py).
+    # The floor stays for any tier that carries a rate again.
     for t in record.load("tier_rates")["tiers"]:
-        assert t["n"] >= 30
+        if t.get("rate_pct") is not None:
+            assert t["n"] is not None and t["n"] >= 30, t
 
 
 # --- issue #183: line basis -------------------------------------------------

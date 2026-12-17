@@ -10,6 +10,11 @@ States per source:
   stale    the file changed after file_commit (the figure may be out of date)
   behind   the checkout is older than the kit's capture (pull the checkout)
   unknown  file_commit isn't in the checkout's history, or the path is gone
+  not_in_this_checkout
+           the checkout's normalized origin is not the repo the source
+           names (the public captains-kit beside private provenance
+           paths, or no recognizable origin): currency is unverifiable
+           here, never a fresh count and never stale
 With no checkout at all, the check is a warning, not a failure.
 
 Phrase-anchored sources (2026-11-23, #209/#199): a source may carry `phrase`, the
@@ -19,12 +24,25 @@ fresh while the cited file still contains the phrase, whatever the commits did
 were all that break), and stale the moment the phrase is gone, even if the stamps
 still match. `lines` is kept as a reading hint only. Sources without a phrase
 keep the stamp logic above.
+
+Shallow clones (#164): a grafted boundary commit diffs against the
+empty tree, so `git log -1 -- <path>` names it for every file and
+`git show --name-only` lists every file — in a --depth 1 clone the
+same-diff check read that boundary as a kit refresh and passed
+genuinely stale data. History a shallow clone truncated proves
+nothing: a stamp source whose latest commit is a shallow boundary
+(and is not the captured commit itself) is unknown, the check
+WARNs, no stamp is derived from or bumped to a boundary, and the
+fix is `git fetch --unshallow`. Phrase-anchored sources are
+unaffected — the working tree is whole even when the history is not.
 """
 import hashlib
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
+from urllib.parse import urlparse
 
 from . import record
 
@@ -46,12 +64,92 @@ def _git(repo, *args):
     return r.returncode, r.stdout.strip()
 
 
+def normalize_repo(value):
+    """One identity for a repo shorthand or remote URL, or None.
+
+    `owner/repo` is the kit data's GitHub shorthand. HTTPS, SSH, git
+    and scp-style remotes reduce to `host/owner/repo`, lower-cased,
+    without userinfo, port, trailing slash or `.git` — so a remote's
+    spelling (or any credential embedded in it) never decides or
+    leaks into the comparison. Local paths and file:// remotes have
+    no repo identity: a folder someone cloned from is not proof it
+    is the source repo."""
+    if not value:
+        return None
+    v = str(value).strip()
+    if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", v):
+        host, path = "github.com", v
+    elif "://" not in v and re.fullmatch(r"(?:[^@/]+@)?[^/:]+:.+", v):
+        host, path = v.split(":", 1)
+        host = host.rsplit("@", 1)[-1]
+        if len(host) < 2:
+            return None
+    else:
+        parsed = urlparse(v)
+        if parsed.scheme not in ("http", "https", "ssh", "git") or not parsed.hostname:
+            return None
+        host, path = parsed.hostname, parsed.path
+    path = path.strip("/")
+    if path.lower().endswith(".git"):
+        path = path[:-4].rstrip("/")
+    if len([x for x in path.split("/") if x]) < 2:
+        return None
+    return f"{host.lower()}/{path.lower()}"
+
+
+def checkout_identity(repo):
+    """The checkout's normalized `origin` identity, or None when it
+    has no origin or the origin is a local path."""
+    rc, out = _git(repo, "remote", "get-url", "origin")
+    return normalize_repo(out) if rc == 0 and out else None
+
+
 def _is_ancestor(repo, a, b):
     return _git(repo, "merge-base", "--is-ancestor", a, b)[0] == 0
 
 
-def _touches(repo, commit, data_file):
-    """True when `commit` also changed this kit data file (a commit can't name its own SHA)."""
+def _is_shallow(repo):
+    return _git(repo, "rev-parse", "--is-shallow-repository")[1] == "true"
+
+
+def _shallow_boundaries(repo):
+    """Full SHAs of the grafted boundary commits; empty in a full clone."""
+    if not _is_shallow(repo):
+        return set()
+    rc, p = _git(repo, "rev-parse", "--git-path", "shallow")
+    if rc != 0 or not p:
+        return set()
+    path = Path(p)
+    if not path.is_absolute():
+        path = Path(repo) / path
+    try:
+        return {ln.strip() for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()}
+    except OSError:
+        return set()
+
+
+def _is_shallow_boundary(repo, commit, boundaries=None):
+    if not commit:
+        return False
+    if boundaries is None:
+        boundaries = _shallow_boundaries(repo)
+    return any(b.startswith(commit) or commit.startswith(b) for b in boundaries)
+
+
+def _last_touching(repo, path):
+    """`git log -1` for a path, or "" when it names only a shallow
+    boundary — the boundary is named for every file, touched or not,
+    so it is never a commit a stamp or a build identity may carry."""
+    _, out = _git(repo, "log", "-1", "--format=%h", "--", path)
+    return "" if _is_shallow_boundary(repo, out) else out
+
+
+def _touches(repo, commit, data_file, boundaries=None):
+    """True when `commit` also changed this kit data file (a commit can't name its own SHA).
+    A shallow boundary diffs against the empty tree and lists every
+    file, so it provably touches nothing (#164)."""
+    if _is_shallow_boundary(repo, commit, boundaries):
+        return False
     rel = os.path.relpath((record.DATA_DIR / data_file).resolve(), Path(repo).resolve())
     rc, out = _git(repo, "show", "--name-only", "--format=", commit)
     return rc == 0 and rel in out.splitlines()
@@ -110,8 +208,7 @@ def write_source(kit_commit=None, head=None, repo=None):
     if repo:
         if not kit_commit:
             rel = os.path.relpath(record.KIT_ROOT.resolve(), Path(repo).resolve())
-            _, kit_commit = _git(repo, "log", "-1", "--format=%h", "--",
-                                 rel if not rel.startswith("..") else "captains-kit")
+            kit_commit = _last_touching(repo, rel if not rel.startswith("..") else "captains-kit")
         if not head:
             _, head = _git(repo, "rev-parse", "--short", "HEAD")
     if not kit_commit:
@@ -125,31 +222,53 @@ def write_source(kit_commit=None, head=None, repo=None):
 def kit_build(repo=None):
     """The kit's build identity: last commit touching the kit dir, plus HEAD; else the .kit-build stamp."""
     repo = repo or find_repo()
-    rel = os.path.relpath(record.KIT_ROOT.resolve(), repo.resolve()) if repo else None
+    rel = os.path.relpath(record.KIT_ROOT.resolve(), Path(repo).resolve()) if repo else None
+    shallow = _is_shallow(repo) if repo else False
     if rel and not rel.startswith(".."):  # the kit lives inside this checkout
-        _, kit = _git(repo, "log", "-1", "--format=%h", "--", rel)
+        kit = _last_touching(repo, rel)
         _, head = _git(repo, "rev-parse", "--short", "HEAD")
-        return {"kit_commit": kit or None, "head": head or None, "repo": str(repo), "source": "git"}
+        if shallow and not kit:
+            return {"kit_commit": None, "head": head or None, "repo": str(repo), "shallow": True,
+                    "source": "git, shallow clone (the kit's last commit is the grafted boundary, "
+                              "unverified — git fetch --unshallow)"}
+        return {"kit_commit": kit or None, "head": head or None, "repo": str(repo),
+                "source": "git" + (" (shallow clone — boundary sources unverified; "
+                                   "git fetch --unshallow)" if shallow else ""),
+                "shallow": shallow}
+    # The kit lives outside the reachable checkout (CKIT_REPO, or an
+    # explicit repo=): the stamp stays the kit identity, but the
+    # header must name the checkout freshness is judged against —
+    # it used to print "no checkout" while one was in use (#164).
+    ext, note = {}, ""
+    if repo:
+        _, repo_head = _git(repo, "rev-parse", "--short", "HEAD")
+        ext = {"ckit_repo": str(repo), "ckit_repo_head": repo_head or None, "shallow": shallow}
+        label = "CKIT_REPO" if os.environ.get("CKIT_REPO") else "repo"
+        note = (f"; {label} checkout {repo} HEAD {repo_head or 'n/a'} (kit outside it)"
+                + (" — shallow clone, stamp history truncated; git fetch --unshallow" if shallow else ""))
     stamp = record.KIT_ROOT / ".kit-build"
     if stamp.exists():
         try:
             d = json.loads(stamp.read_text(encoding="utf-8"))
             if not isinstance(d, dict):
                 raise ValueError("stamp is not a JSON object")
-            d["source"] = ".kit-build stamp (no checkout)"
+            d["source"] = ".kit-build stamp" + (note or " (no checkout)")
+            d.update(ext)
             return d
         except ValueError:
             # A stamp that exists but won't parse is a fault, not an
             # absence (#161: a plain-text stamp fell through to "unknown"
             # silently and the doctor printed it without flagging).
             return {"kit_commit": None, "head": None, "repo": None,
-                    "source": ".kit-build stamp unreadable (not JSON)",
-                    "stamp_unreadable": True}
+                    "source": ".kit-build stamp unreadable (not JSON)" + note,
+                    "stamp_unreadable": True, **ext}
     src = read_source()
     if src and src.get("kit_commit"):
         return {"kit_commit": src["kit_commit"], "head": src.get("head"), "repo": None,
-                "source": ".kit-source (copy identity; no checkout, no .kit-build stamp)"}
-    return {"kit_commit": None, "head": None, "repo": None, "source": "unknown (no checkout, no .kit-build stamp)"}
+                "source": ".kit-source (copy identity; no .kit-build stamp)" + (note or "; no checkout"),
+                **ext}
+    return {"kit_commit": None, "head": None, "repo": None,
+            "source": "unknown (no .kit-build stamp)" + (note or "; no checkout"), **ext}
 
 
 def write_stamp(kit_commit=None, head=None, repo=None):
@@ -161,14 +280,14 @@ def write_stamp(kit_commit=None, head=None, repo=None):
         if not kit_commit:
             rel = os.path.relpath(record.KIT_ROOT.resolve(), Path(repo).resolve())
             if not rel.startswith(".."):
-                _, kit_commit = _git(repo, "log", "-1", "--format=%h", "--", rel)
+                kit_commit = _last_touching(repo, rel)
             else:
                 # The copy lives outside the repo (a mirror): its
                 # commit is the repo's own captains-kit commit —
                 # --repo exists for external copies, and deriving
                 # from the outside path skipped the lookup entirely,
                 # so the stamp raised "no kit commit known".
-                _, kit_commit = _git(repo, "log", "-1", "--format=%h", "--", "captains-kit")
+                kit_commit = _last_touching(repo, "captains-kit")
         if not head:
             _, head = _git(repo, "rev-parse", "--short", "HEAD")
         # A stamp run with a checkout in reach also refreshes the
@@ -184,6 +303,20 @@ def write_stamp(kit_commit=None, head=None, repo=None):
     data = {"kit_commit": kit_commit, "head": head or None}
     (record.KIT_ROOT / ".kit-build").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
     return data
+
+
+def _manifest_check():
+    src = read_source()
+    if not src or not src.get("data_manifest"):
+        return {"state": "absent", "mismatches": []}
+    mismatches = []
+    for rel, want in sorted(src["data_manifest"].items()):
+        p = record.KIT_ROOT / rel
+        got = hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
+        if got != want:
+            mismatches.append(rel)
+    return {"state": "mismatch" if mismatches else "verified",
+            "mismatches": mismatches, "kit_commit": src.get("kit_commit")}
 
 
 def check(repo=None):
@@ -206,9 +339,15 @@ def check(repo=None):
                                "byte-for-byte against its .kit-source manifest — integrity against "
                                "the build it names, not currency against the repo (that needs a checkout)")}
         return {"repo": None, "status": "warn", "results": [],
-                "detail": "no repo checkout reachable; data freshness not checked (set CKIT_REPO to a fifteen-minute-ride checkout)"}
+                "detail": "no repo checkout reachable; data freshness not checked (set CKIT_REPO to a current full checkout of the repo you cloned this kit from — the public captains-kit for outsiders)"}
+    shallow = _is_shallow(repo)
+    boundaries = _shallow_boundaries(repo) if shallow else set()
+    identity = checkout_identity(repo)
+    all_sources = sources()
+    source_repos = sorted({normalize_repo(s["repo"]) or str(s["repo"])
+                           for _f, s in all_sources if s.get("repo")})
     seen, results = set(), []
-    for fname, s in sources():
+    for fname, s in all_sources:
         # The key carries the phrase (or lines): two citations of the
         # same file at the same commit with different phrases are
         # different citations, and both get checked (#214 — record.json
@@ -218,6 +357,17 @@ def check(repo=None):
         if key in seen:
             continue
         seen.add(key)
+        if s.get("repo") and (normalize_repo(s["repo"]) is None
+                              or normalize_repo(s["repo"]) != identity):
+            # Identity first, paths second: a same-named path in another
+            # repo proves nothing, and a private path absent from the
+            # public edition is absent by design, not stale data.
+            # (A source with no repo field keeps the legacy local check.)
+            results.append({"data_file": fname, "path": s["path"],
+                            "file_commit": s["file_commit"], "latest": None,
+                            "state": "not_in_this_checkout",
+                            "source_repo": normalize_repo(s["repo"]) or str(s["repo"])})
+            continue
         rc, latest = _git(repo, "log", "-1", "--format=%h", "--", s["path"])
         cap = s["file_commit"]
         phrase = s.get("phrase")
@@ -230,11 +380,19 @@ def check(repo=None):
                                 "state": "fresh" if present else "stale",
                                 "phrase": phrase, "phrase_found": present})
                 continue
+        boundary = False
         if rc != 0 or not latest:
             state = "unknown"
         elif latest.startswith(cap) or cap.startswith(latest):
+            # Even at a boundary: no retained commit after the capture
+            # touched the file, so the capture still stands.
             state = "fresh"
-        elif _touches(repo, latest, fname):
+        elif _is_shallow_boundary(repo, latest, boundaries):
+            # Truncated history names the boundary for every file;
+            # whether the source moved after the capture is exactly
+            # what this clone cannot say (#164). Unknown, never fresh.
+            state, boundary = "unknown", True
+        elif _touches(repo, latest, fname, boundaries):
             state = "fresh"  # the source and the kit data changed in the same commit (same-diff refresh)
         elif _git(repo, "cat-file", "-e", f"{cap}^{{commit}}")[0] != 0:
             state = "unknown"
@@ -244,12 +402,61 @@ def check(repo=None):
             state = "behind"
         else:
             state = "unknown"
-        results.append({"data_file": fname, "path": s["path"], "file_commit": cap, "latest": latest or None, "state": state})
+        row = {"data_file": fname, "path": s["path"], "file_commit": cap,
+               "latest": latest or None, "state": state}
+        if boundary:
+            row["shallow_boundary"] = True
+        results.append(row)
     stale = [r for r in results if r["state"] == "stale"]
-    odd = [r for r in results if r["state"] in ("behind", "unknown")]
+    odd = [r for r in results if r["state"] in ("behind", "unknown", "not_in_this_checkout")]
+    if results and all(r["state"] == "not_in_this_checkout" for r in results):
+        # No source can be judged in this checkout. repo=None is the
+        # doctor's existing detail-carrying WARN path: it prints this
+        # detail instead of a fresh count, so doctor.py needs no edit
+        # and an outsider never sees private paths framed as 0/N fresh.
+        label = ("private source repo" if source_repos ==
+                 ["github.com/brianonbased-dev/fifteen-minute-ride"] else "source repo")
+        manifest = _manifest_check()
+        if manifest["state"] == "verified":
+            manifest_text = ("The .kit-source manifest verified byte-for-byte — "
+                             "integrity against the build it names, not currency.")
+        elif manifest["state"] == "mismatch":
+            manifest_text = (".kit-source manifest mismatch: "
+                             + ", ".join(manifest["mismatches"])
+                             + " — the data files are not the ones that build shipped.")
+        else:
+            manifest_text = ("No .kit-source manifest is present in this copy, so "
+                             "this check does not verify manifest integrity either.")
+        who = (f"checkout identity {identity} does not match the {label} "
+               f"{', '.join(source_repos)} named by the kit data" if identity else
+               f"this checkout has no recognizable origin identity, so it cannot "
+               f"be matched to the {label} {', '.join(source_repos)} named by the kit data")
+        return {"repo": None, "checkout": str(repo),
+                "checkout_identity": identity, "source_repos": source_repos,
+                "status": "fail" if manifest["state"] == "mismatch" else "warn",
+                "results": results, "stale": [], "other": results,
+                "shallow": shallow, "manifest": manifest,
+                "detail": (who + "; the provenance paths are not in this checkout, "
+                           "so data currency is unverifiable here (not stale, not "
+                           "fresh). " + manifest_text + " Pointing CKIT_REPO at "
+                           "this or another public checkout cannot clear this; "
+                           "only a checkout of the source repo, if you already "
+                           "have access, can check currency.")}
     status = "fail" if stale else ("warn" if odd else "pass")
-    return {"repo": str(repo), "status": status, "results": results,
-            "stale": stale, "other": odd}
+    out = {"repo": str(repo), "checkout_identity": identity,
+           "source_repos": source_repos, "status": status, "results": results,
+           "stale": stale, "other": odd, "shallow": shallow}
+    details = []
+    if any(r["state"] == "not_in_this_checkout" for r in results):
+        details.append("sources naming another repo are not_in_this_checkout: "
+                       "their currency is unverifiable here")
+    if shallow:
+        details.append("shallow clone: stamp sources at the grafted boundary are unknown, "
+                       "not fresh — run `git fetch --unshallow` (or clone in full) so "
+                       "freshness can be checked")
+    if details:
+        out["detail"] = "; ".join(details)
+    return out
 
 
 def accept(paths, repo=None):
@@ -261,6 +468,9 @@ def accept(paths, repo=None):
     repo = repo or find_repo()
     if not repo:
         raise RuntimeError("no repo checkout reachable (set CKIT_REPO)")
+    if _is_shallow(repo):
+        raise RuntimeError("shallow clone: `git log -1` names the grafted boundary for every "
+                           "file, so no file_commit may be bumped from it — git fetch --unshallow first")
     _, head = _git(repo, "rev-parse", "--short", "HEAD")
     changed = []
     for p in sorted(record.DATA_DIR.glob("*.json")):

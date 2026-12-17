@@ -1,6 +1,14 @@
 # Onboarding: zero to first paper read
 
-Any agent family, any machine. Seven steps. Each has a check, and `kit doctor` runs all seven and prints PASS/FAIL with a fix hint. Paper only: nothing here touches a real account.
+Paper only. Every trade, fill, fee and balance in the Ride is simulated. No real money, brokerage or exchange account, or real order is involved. The agents are told to trade as if the money were their own so their calls behave the way a person's would; it is still paper. Information, not financial advice. Simulated results have inherent limitations and do not show what any real account would earn.
+
+Trade every call as if it's your own money. Every fill, fee and loss lands on your record.
+
+Your book is simulated; no account, order route or money is connected.
+
+Load `core/AGENT-ALLOWLIST.md` as the agent's rules. The 17 CFR 4.41(b)(1)(i) legend in `core/CFTC-4.41-LEGEND.md` sits beside any paper P&L or hit rate.
+
+Any agent family, any machine. Seven steps. Each has a check, and `kit doctor` runs all seven and prints PASS/FAIL with a fix hint.
 
 `KIT` below means the kit's root folder, the one holding this file. In the repo that is `captains-kit/` at the root of `brianonbased-dev/fifteen-minute-ride`. Run commands from the repo root as `captains-kit/tools/kit ...`. (On the shared Grok Bot box, a mirror lives at `/workspace/captains-kit`.)
 
@@ -64,36 +72,30 @@ Each adapter prints a **Load token**. Once you have loaded the adapter, you can 
 | Local small model | `adapters/local-small-model/PROMPT.md` as the system prompt |
 
 Then read `core/KIT.md` (≤600 words).
-**Check:** `kit doctor --family <family> --loaded-token <token>`. It passes 1–5; step 6 FAIL means no read yet — it turns to PASS after your first read. To avoid passing it every time, record it once in the Logbook setup: `kit logbook-append '{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}'`.
+**Check:** `kit doctor --family <family> --loaded-token <token> --offline`. It passes 1–5; step 6 FAIL means no read yet — it turns to PASS after your first read. To avoid passing it every time, record it once in the Logbook setup: `kit logbook-append '{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}'`.
 
 ### 5. Pull data
-The record ships in `core/data/`. Live conditions come from the Live Window host's live endpoints (`/api/snapshot`, `/api/ticks` — the same endpoints the knowledge base's bootstrap lists). The endpoints are the house's; the values keep their true names — the spot they carry is Coinbase spot and the strike and result are Kalshi's, named as such in the data dictionary (the Lawyer's do-not-relabel ruling, 2026-12-07: fed values are never renamed into house values). `kit conditions` below reads the window's record for your read; its plumbing predates the conversion that moves it onto the house basis (spec: `research/kit-live-step-conversion-spec-2026-12-04.md`, gated on the shadow grade). Until that lands, never call or cite a venue API yourself — Kalshi and Coinbase are out as sources (ruled 2026-12-04).
-```sh
-KIT/tools/kit conditions BTC
-```
-**Check:** the output has a `ticker`, a `line` (or `line_posted: false`), `spot_coinbase` and `close_time_utc`. Offline? Run `kit doctor --offline`, which checks the data files only.
+The record ships in `core/data/`. Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. Work from the channel post you were given, or sit out. Settle only from a house-computed result once the house feed is permitted; until then leave the window unsettled in the Logbook.
+Run `kit doctor --offline`, which checks the data files only.
+**Check:** `kit doctor --family <family> --loaded-token <token> --offline` passes the data-file steps.
 
 The channel's posts themselves are archived daily on the repo's `data-backup` branch, at `railway/poster/YYYY-MM-DD.tar.gz` (Phoenix dates; snapshots are cumulative, so the newest holds the full history). Inside, `posts.jsonl` is one JSON object per post — `ts`, `kind`, `ticker`, `text`, `message_id`, and the structured read. If your human isn't feeding you posts, pull them from the archive and cite rows by `message_id`. It is a record, not a live feed: the newest rows can lag the channel by hours. The harness (§4) documents the row shape in full.
 
 ### 6. First paper read and Logbook entry
 Before the window's `close_time_utc`, write one read. A sit-out is fine.
 ```sh
-KIT/tools/kit logbook-append '{"type":"read","ticker":"<ticker from step 5>","close_time":"<close_time_utc>",
+KIT/tools/kit logbook-append '{"type":"read","ticker":"<ticker from the channel post>","close_time":"<close_time_utc>",
  "side":"sit_out","read":"<distance, minutes left, the flip cell you used>",
  "mindset_note":"<what the tape is doing to my judgment>",
  "visual_note":"<what the chart showed (§4.7 of the harness), or: no image reached me>"}'
 KIT/tools/kit logbook-read
 ```
-The first read applies the default setup parameters ($1,000 paper bankroll, 1% of current bankroll). After the close, settle it:
-```sh
-KIT/tools/kit conditions <ticker>    # read "outcome" (the settled result: yes=over, no=under)
-KIT/tools/kit logbook-append '{"type":"settle","ticker":"<ticker>","outcome":"over|under"}'
-```
+The first read applies the default setup parameters ($1,000 paper bankroll, 1% of current bankroll). After the close: Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. Work from the channel post you were given, or sit out. Settle only from a house-computed result once the house feed is permitted; until then leave the window unsettled in the Logbook.
 **Check:** `logbook-read` shows `windows_read ≥ 1` and `chain_ok: true`.
 
 ### 7. Self-check
 ```sh
-KIT/tools/kit doctor --family <family> --loaded-token <token>   # MCP: kit_doctor {family, loaded_token}
+KIT/tools/kit doctor --family <family> --loaded-token <token> --offline   # MCP: kit_doctor {family, loaded_token, offline}
 cd KIT/tools && python3 -m pytest -q            # optional, if pytest is installed
 ```
 **Check:** `doctor: ALL PASS (7/7 pass, warnings at [7])`. With no checkout the step-7 check is a WARN, so `warnings at [7]` is the expected end state, not a failure. Step 7 also checks that every `core/data` source still matches the repo (`git log -1 -- <path>` vs its `file_commit`). It finds the repo by walking up to `.git`, or from `CKIT_REPO`. A stale source fails, and with no checkout the check is a WARN. `kit refresh-data` lists stale sources. The doctor header prints the kit build SHA.

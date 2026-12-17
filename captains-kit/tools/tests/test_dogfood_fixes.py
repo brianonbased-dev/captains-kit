@@ -5,10 +5,9 @@ misbehaved, and the output shape the issue promised instead.
 """
 import hashlib
 import json
-from datetime import datetime, timezone
 
 import pytest
-from captains_kit import audit, freshness, market, record
+from captains_kit import audit, freshness, record
 
 
 # ---- #229: flip labels the grid's asset, never the wrong asked asset
@@ -79,28 +78,6 @@ def test_audit_real_post_counts_split_sourced_from_unsourced():
 
 
 # ---- #232: conditions at a boundary explains itself
-
-def _fake_closed(url, timeout=10):
-    if "kalshi" in url and "series_ticker" in url:
-        return {"markets": [{"ticker": "KXBTC15M-26DEC011215-15", "open_time": "2026-12-01T17:00:00Z",
-                             "close_time": "2026-12-01T17:15:00Z", "floor_strike": 60000.0,
-                             "yes_ask_dollars": "0.9950", "no_ask_dollars": "0.0100",
-                             "status": "closed", "result": ""}]}
-    if url.endswith("/ticker"):
-        return {"price": "60300.0"}
-    if "candles" in url:
-        ep = int(datetime(2026, 12, 1, 17, tzinfo=timezone.utc).timestamp())
-        return [[ep, 59990, 60010, 60000.0, 60005, 1]]
-    raise AssertionError(url)
-
-
-def test_conditions_closed_window_says_so_with_nulls_and_reasons():
-    c = market.conditions("BTC", get=_fake_closed,
-                          now=datetime(2026, 12, 1, 17, 15, 20, tzinfo=timezone.utc))
-    assert "closed" in c["window_state"]
-    assert c["flip_lookup"]["rate_pct"] is None and "closed" in c["flip_lookup"]["reason"]
-    assert c["line_lookup"]["hold_pct"] is None and "closed" in c["line_lookup"]["reason"]
-
 
 def test_line_lookup_before_first_row_explains_its_nulls():
     r = record.line_lookup(13.33, 0.15)

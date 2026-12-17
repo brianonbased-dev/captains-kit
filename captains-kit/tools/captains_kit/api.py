@@ -1,5 +1,23 @@
 """One tool registry shared by the MCP server and the CLI."""
-from . import audit, legal_copy, logbook, market, marks, record, units
+from . import audit, legal_copy, logbook, marks, record, units
+
+SUSPENDED_CONDITIONS = (
+    "Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: "
+    "do not run `kit conditions` or call any venue endpoint. Work from the "
+    "channel post you were given, or sit out. Settle only from a house-computed "
+    "result once the house feed is permitted; until then leave the window "
+    "unsettled in the Logbook."
+)
+
+
+def _conditions_stub(a=None):
+    """Return the Suspended sentence. Never calls market.conditions."""
+    return {
+        "suspended": True,
+        "error": SUSPENDED_CONDITIONS,
+        "message": SUSPENDED_CONDITIONS,
+    }
+
 
 TOOLS = {
     "fee": {
@@ -43,9 +61,9 @@ TOOLS = {
         "fn": lambda a: logbook.journal_note(a["text"], a.get("ticker"), a.get("close_time"), a.get("logbook_dir")),
     },
     "conditions": {
-        "description": "Read-only snapshot of a Kalshi 15-minute window (BTC, ETH, a series like KXBTC15M, or a market ticker): line, Coinbase spot, distance, minutes left, asks with fee math, Coinbase window open, flip lookup (basis: Coinbase open), line lookup (basis: Kalshi strike), weather flags. Public APIs, no keys, no orders.",
+        "description": SUSPENDED_CONDITIONS,
         "schema": {"type": "object", "properties": {"ticker": {"type": "string", "default": "BTC"}}},
-        "fn": lambda a: market.conditions(a.get("ticker", "BTC")),
+        "fn": _conditions_stub,
     },
     "number_audit": {
         "description": "Check that every percentage and n= in a text traces to the kit's data files. Returns unmatched numbers to fix or source.",

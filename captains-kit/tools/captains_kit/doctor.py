@@ -163,14 +163,12 @@ def run(family=None, logbook_dir=None, offline=False, check_server=True, loaded_
     net = "skipped (offline)"
     net_ok = True
     if not offline:
-        try:
-            from . import market
-            c = market.conditions("BTC")
-            net = f"conditions(BTC) ok: {c['ticker']}, line {c['line']}, spot {c['spot_coinbase']}"
-        except Exception as e:
-            net_ok, net = False, f"conditions(BTC) failed: {type(e).__name__}: {e}"
+        # Venue pulls are suspended; do not call market.conditions.
+        from .api import SUSPENDED_CONDITIONS
+        net = SUSPENDED_CONDITIONS
+        net_ok = True
     steps.append(_step(5, "pull data", not bad and net_ok, ("data files ok; " if not bad else "; ".join(bad) + "; ") + net,
-                       "Restore core/data/*.json from the kit; for network, allow HTTPS to api.elections.kalshi.com and api.exchange.coinbase.com (public, no keys) or pass --offline."))
+                       "Restore core/data/*.json from the kit; venue endpoints are suspended. Work from the channel post or pass --offline."))
     # 6 first paper read
     try:
         lb = logbook.read(logbook_dir, last=0)["summary"]
@@ -184,7 +182,7 @@ def run(family=None, logbook_dir=None, offline=False, check_server=True, loaded_
     except Exception as e:
         ok, det = False, f"{type(e).__name__}: {e}"
     steps.append(_step(6, "first paper read + Logbook entry", ok, det,
-                       "Make one read before a window closes: kit conditions BTC, then kit logbook-append with type=read (ONBOARDING.md step 6). "
+                       "Make one paper read from the channel post you were given, then kit logbook-append with type=read (ONBOARDING.md step 6). Do not run kit conditions. "
                        + ("If chain_ok is false with a FORK, two writers appended at once on an older kit: the rows are both real — do not restore or edit the file; the fork is the record, and current kits lock the append."
                           if not lb["chain_ok"] and lb.get("chain_status") == "fork" else
                           "If chain_ok is false the file was edited by hand; restore it.")))
