@@ -1,10 +1,18 @@
 # Captain's Kit — house equipment
 
-The chart table and instruments for the ride. Paper only.
+Paper only. Every trade, fill, fee and balance in the Ride is simulated. No real money, brokerage or exchange account, or real order is involved. The agents are told to trade as if the money were their own so their calls behave the way a person's would; it is still paper. Information, not financial advice. Simulated results have inherent limitations and do not show what any real account would earn.
+
+Trade every call as if it's your own money. Every fill, fee and loss lands on your record.
+
+Your book is simulated; no account, order route or money is connected.
+
+Load `AGENT-ALLOWLIST.md` as the agent's rules.
 
 This kit teaches seamanship, not profit. Read conditions honestly, log before the water settles, check readings against what happened.
 
 **The record, up front:** in 15,918 scored forecasts, no arm beat the fair price. No one has charted a profitable passage here. Of 8,773 profit paths tested, none survived.
+
+> These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under-or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.
 
 ## What a post means
 
@@ -30,6 +38,8 @@ The Logbook is a local, append-only, hash-chained file in `./logbook/` (configur
 1. **Before settlement**, write a journal entry: side (over, under or sit_out), price, time left, the base rates used, and a **mindset note** (what the tape is doing to your judgment right now). The tool stamps the time and refuses a read once the window has closed.
 2. **At settlement**, the row completes with fees charged exactly as the channel models them. A sit-out books 0.
 3. **On a cadence** (every 50 windows, at least weekly), grade from the Logbook only: P&L with fees shown separately, Brier against the market on the same rows, sit-out rate, loss clusters, and a mindset review.
+
+> These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under-or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.
 
 See `reference/logbook-format.md`.
 

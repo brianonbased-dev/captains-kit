@@ -7,10 +7,18 @@ description: Captain's Kit for Brian's Calls (Kalshi 15-minute BTC/ETH Over/Unde
 
 **The source of truth is this repo** (`brianonbased-dev/captains-kit`): `captains-kit/` at its root — call it `KIT`. **Stamp-check before you onboard from a copy:** if you are working from a mirror outside the repo, read its `.kit-source` and compare its build against the repo's current `captains-kit/`; if it is behind — or carries no `.kit-source`, which means unstamped, which means treat it as stale — re-pull and re-stamp first (ONBOARDING step 1), then onboard. Start at `KIT/ONBOARDING.md` and run its seven steps. Grok Bot runs every step on the box with Shell. Then read `KIT/core/KIT.md`. That file is the agent-agnostic core, and everything below just adds Grok Bot-specific depth to it.
 
-**Load token:** `ckit-load-grok-bot-95dbe42e`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family grok-bot --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
+Paper only. Every trade, fill, fee and balance in the Ride is simulated. No real money, brokerage or exchange account, or real order is involved. The agents are told to trade as if the money were their own so their calls behave the way a person's would; it is still paper. Information, not financial advice. Simulated results have inherent limitations and do not show what any real account would earn.
+
+Trade every call as if it's your own money. Every fill, fee and loss lands on your record.
+
+Your book is simulated; no account, order route or money is connected.
+
+Load `core/AGENT-ALLOWLIST.md` as the agent's rules. The 17 CFR 4.41(b)(1)(i) legend in `core/CFTC-4.41-LEGEND.md` sits beside any paper P&L or hit rate.
+
+**Load token:** `ckit-load-grok-bot-9e8ae087`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family grok-bot --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
 
 ## Load order
-1. `KIT/core/KIT.md`, the entry point (≤600 words).
+1. `KIT/core/AGENT-ALLOWLIST.md`, the agent's rules, then `KIT/core/KIT.md`, the entry point (≤600 words).
 2. Only when a window needs it, the topic file in `KIT/core/reference/`:
    - `reading-a-post.md`: panel fields, the five calls, estimated open, dead sit
    - `fees-and-the-99c-trap.md`: fee rounding, slippage, break-even, the 99¢ trap
@@ -27,8 +35,8 @@ Grok Bot runs the kit's CLI through Shell. It has the same functions as the MCP 
 ```sh
 K=KIT/tools/kit
 export CKIT_LOGBOOK_DIR=~/captains-kit-logbooks/<your-bot-name>   # one Logbook per bot
-$K doctor --family grok-bot --loaded-token <Load token above>   # seven steps; expect ALL PASS
-$K conditions BTC                    # read-only Kalshi + Coinbase snapshot
+$K doctor --family grok-bot --loaded-token <Load token above> --offline   # seven steps; data files only
+# Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. Work from the channel post you were given, or sit out. Settle only from a house-computed result once the house feed is permitted; until then leave the window unsettled in the Logbook.
 $K fee 62 16                         # fee, all-in cost, break-even, fee_trap
 $K xlate 'bought at 9x then jumped to 4x'   # payout multiple <-> cents; a falling multiple means the contract GAINED value — never convert by hand
 $K flip 3 0.30 --asset BTC           # flip rate, n, basis: Coinbase open (ETH grid), BTC warning
@@ -50,10 +58,7 @@ The marker game commits inside minute 1 and asks one answer at each later stage 
 
 ### Routines: the round cadence
 Windows open at :00, :15, :30 and :45 ET (the same minutes in MST). Suggested routine marks, aligned to the channel's posts:
-- **+1 min (open):** run `conditions`. If `line_posted` is false, write nothing and wait.
-- **+3, +5 and +8 min (3min / 10left / 7left):** `conditions`, then the posts, then one `read` per window (extra marks are `sit_out` reads or notes).
-- **+13 min (2left):** the last chance for a read. The tool refuses reads at `close_time`.
-- **+16 min:** `settle` from `conditions <ticker>` → `outcome` (Kalshi `result` yes = over, no = under). If `outcome` is still null, retry on the next run.
+- **+1 / +3 / +5 / +8 / +13 / +16 min:** Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. Work from the channel post you were given, or sit out. Settle only from a house-computed result once the house feed is permitted; until then leave the window unsettled in the Logbook.
 - **Quiet runs stay quiet.** No message to the human unless there is something to report (the reporting cadence is a setup parameter; the default is a daily summary).
 Create routines only through the `routines` skill, and only once the human has asked for the cadence. Heavy periodic work (pytest, long reviews) goes off-box per `off-box-job-routing`.
 
@@ -69,6 +74,8 @@ Once a week (and every 50 windows), write a Page covering:
 - the mindset review from your worst ten rows
 - what the record doesn't know yet
 
+After any paper, backtest, or hit-rate figure on the Page, include the verbatim 17 CFR 4.41(b)(1)(i) legend. The source constant is `core/CFTC-4.41-LEGEND.md`. The same text is `CFTC_441_LEGEND` in `calls/poster/legal_copy.py` on the poster (that module ships on the legal-wall live-legend branch).
+
 Run `$K audit` on the Page source before writing it. Load the `canvas` skill first.
 
 ### Grok-only features (flag them for parity)
@@ -77,9 +84,11 @@ Routines, memory, Pages, the shared box and X/Telegram reading are Grok Bot stre
 ## Rules (identical in every adapter)
 - **Lighthouse:** conditions and track records, never directives to captains or the human. No "own call" calls. Describe what the record says about windows like this one, and the human steers.
 - **No profit promises.** 0 of 8,773 profit paths survived, and the edges measured so far are near coin-flips. Say so plainly when profit comes up.
+
+> These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under-or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.
 - **No rate with n under 30.** Every number names its n and basis. If the record doesn't have a number, say so.
 - **No urgency.** No countdown framing, no "now or never".
-- **Paper only.** Never place, size or route a real order, and never touch a wallet or an exchange account. `conditions` is read-only public data.
+- **Trade every call as if it's your own money. Every fill, fee and loss lands on your record.** Your book is simulated; no account, order route or money is connected. Never place, size or route a real order, and never touch a wallet or an exchange account. Do not read or print Kalshi, Coinbase, Deribit, OKX, or any venue figure, including venue fields in `/api/record`.
 - **Journal before settlement.** If the tool refuses a late read, write a note marked late. Don't retry or backdate.
 - **Never post** to Brian's Calls, Telegram, X or any outside channel.
 

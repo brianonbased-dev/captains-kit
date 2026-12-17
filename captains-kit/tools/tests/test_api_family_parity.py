@@ -31,4 +31,9 @@ def test_openai_tools_json_matches_the_registry():
     The generated-from-api.py file must carry exactly the registry's names."""
     import json
     tools = json.loads((Path(__file__).resolve().parents[2] / "adapters" / "openai" / "tools.json").read_text())
-    assert [t["name"] for t in tools["tools"]] == list(api.TOOLS)
+    names = [t["name"] for t in tools["tools"]]
+    # conditions is stubbed in the registry (no venue fetch) but is not
+    # offered to OpenAI apps (Lawyer: remove it from tools.json).
+    assert "conditions" in api.TOOLS
+    assert "conditions" not in names
+    assert names == [n for n in api.TOOLS if n != "conditions"]

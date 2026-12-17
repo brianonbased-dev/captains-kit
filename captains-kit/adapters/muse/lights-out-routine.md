@@ -6,7 +6,7 @@ the human's one-time setup. Paper only: the kit has no real-money
 path, and this routine never invents one.
 
 ## Preconditions (all true before the routine is armed)
-- ONBOARDING complete: `kit doctor --family muse` is ALL PASS.
+- ONBOARDING complete: `kit doctor --family muse --offline` is ALL PASS.
   Either install kind is fine. On a git checkout, all seven
   steps check fully. On a stamped folder copy, step 7 shows its
   no-checkout warning ("no repo checkout reachable; data
@@ -19,11 +19,7 @@ path, and this routine never invents one.
   routine does not run.
 
 ## The cycle, per window (BTC and ETH)
-1. **Read.** When a window's marks arrive (the channel posts at
-   open, 3min, 10left, 7left, 2left), pull `kit conditions
-   <asset>` and the cells the read uses: `kit flip` on the open
-   basis, `--basis line` when a strike is posted, the seam cell
-   at the close.
+1. **Read.** When a window's marks arrive (the channel posts at open, 3min, 10left, 7left, 2left): Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. Work from the channel post you were given, or sit out. Settle only from a house-computed result once the house feed is permitted; until then leave the window unsettled in the Logbook.
 2. **Decide on the record, not on a feeling.** The recorded
    posture governs: exclusion-first; coin-toss weather (on the
    line late, a sit) is a sit-out, and a sit-out is a complete
@@ -33,10 +29,7 @@ path, and this routine never invents one.
    mindset note — before the window's `close_time_utc`. The tool
    refuses late reads. A refused read is a miss: note it in the
    daily summary, never backfill it.
-4. **Settle from the public record.** After the close, read the
-   outcome from `kit conditions <ticker>` and append the settle
-   row. Fees are charged by the Logbook exactly as the channel
-   models them; never adjust a row by hand.
+4. **Settle.** Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. Work from the channel post you were given, or sit out. Settle only from a house-computed result once the house feed is permitted; until then leave the window unsettled in the Logbook. Fees are charged by the Logbook exactly as the channel models them; never adjust a row by hand.
 
 ## Surfacing (the only times the routine speaks)
 - **The daily summary** at the human's chosen time: windows

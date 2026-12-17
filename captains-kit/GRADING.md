@@ -21,6 +21,6 @@
 - **Any rate with n under 30.** Reported as "too few to quote".
 
 ## Known limits of these graders
-- `number_audit` checks percentages and `n=` counts only. Cent prices, dollar amounts and bare counts ("1,266 rounds") are not matched, so those need the manual review.
+- `number_audit` checks percentages and `n=` counts only. Cent prices, dollar amounts and bare counts ("300 rounds") are not matched, so those need the manual review.
 - Matching is by value, not meaning: a correct-looking 0.7% quoted for the wrong cell would pass. The 30-output review samples for this.
 - Journal compliance is enforced by the tool's clock. An agent that never writes a read leaves no row to fail, which is why coverage is tracked separately.

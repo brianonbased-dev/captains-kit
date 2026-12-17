@@ -185,20 +185,6 @@
   },
   {
    "type": "function",
-   "name": "conditions",
-   "description": "Read-only snapshot of a Kalshi 15-minute window (BTC, ETH, a series like KXBTC15M, or a market ticker): line, Coinbase spot, distance, minutes left, asks with fee math, Coinbase window open, flip lookup (basis: Coinbase open), line lookup (basis: Kalshi strike), weather flags. Public APIs, no keys, no orders.",
-   "parameters": {
-    "type": "object",
-    "properties": {
-     "ticker": {
-      "type": "string",
-      "default": "BTC"
-     }
-    }
-   }
-  },
-  {
-   "type": "function",
    "name": "number_audit",
    "description": "Check that every percentage and n= in a text traces to the kit's data files. Returns unmatched numbers to fix or source.",
    "parameters": {

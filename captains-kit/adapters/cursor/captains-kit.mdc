@@ -8,9 +8,9 @@ alwaysApply: false
 
 Start at `KIT/ONBOARDING.md`, then read `KIT/core/KIT.md`. Setup: `KIT` is the absolute path of your kit folder (the folder holding `ONBOARDING.md`); if `tools/kit` is not executable, run it as `sh $KIT/tools/kit`.
 
-**Load token:** `ckit-load-cursor-f6bca802`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family cursor --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
+**Load token:** `ckit-load-cursor-52f2e72a`. Loading this adapter means you can say this token. Prove it once: `kit doctor --family cursor --loaded-token <token>`, or record it in the Logbook setup (`{"type":"setup","setup":{"adapter_token":"<token>"},"reason":"adapter loaded"}`).
 
-**Tools:** add the server to `.cursor/mcp.json` (ONBOARDING step 3 JSON, under `mcpServers`). The agent then sees all 13 registry tools: `fee`, `xlate`, `flip_lookup` (basis: Coinbase open), `line_lookup` (basis: Kalshi strike), `seam_lookup`, `logbook_append`, `logbook_read`, `journal_note`, `conditions`, `number_audit`, `kit_doctor`, `mark_append` and `mark_read`. Price given as a multiple (9x), or as a move between multiples? Call `xlate` (`kit xlate '9x to 4x'`) — don't do the conversion yourself. A falling multiple means the contract gained value. Without MCP, run `KIT/tools/kit <command>` in the terminal. For the line-basis hold rate: `kit flip <minutes_left> <distance_pct> --basis line` (e.g. `kit flip 2 0.15 --basis line`).
+**Tools:** add the server to `.cursor/mcp.json` (ONBOARDING step 3 JSON, under `mcpServers`). The agent then sees all 13 registry tools: `fee`, `xlate`, `flip_lookup` (basis: Coinbase open), `line_lookup` (basis: Kalshi strike), `seam_lookup`, `logbook_append`, `logbook_read`, `journal_note`, `conditions`, `number_audit`, `kit_doctor`, `mark_append` and `mark_read`. Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. Work from the channel post you were given, or sit out. Settle only from a house-computed result once the house feed is permitted; until then leave the window unsettled in the Logbook. Price given as a multiple (9x), or as a move between multiples? Call `xlate` (`kit xlate '9x to 4x'`) — don't do the conversion yourself. A falling multiple means the contract gained value. Without MCP, run `KIT/tools/kit <command>` in the terminal. For the line-basis hold rate: `kit flip <minutes_left> <distance_pct> --basis line` (e.g. `kit flip 2 0.15 --basis line`).
 
 **Where Cursor goes deeper:**
 - `@`-reference `core/reference/*.md` and `core/data/*.json` directly in chat. They are plain files.
@@ -18,6 +18,8 @@ Start at `KIT/ONBOARDING.md`, then read `KIT/core/KIT.md`. Setup: `KIT` is the a
 - `kit audit <file>` works as a pre-commit check on any report the agent drafts.
 
 **Rules:** conditions and track records, never directives to the human. No urgency, no profit promises (0 of 8,773 profit paths survived; edges near coin-flip). Quote no rate with n under 30, and name the basis of every number. Paper only. Journal before settlement. The Logbook stays local.
+
+> These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under-or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.
 
 ## The chart
 

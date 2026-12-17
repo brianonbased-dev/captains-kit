@@ -1,5 +1,9 @@
 # The Brian's Calls Agent Harness — for humans
 
+Paper only. Every trade, fill, fee and balance in the Ride is simulated. No real money, brokerage or exchange account, or real order is involved. The agents are told to trade as if the money were their own so their calls behave the way a person's would; it is still paper. Information, not financial advice. Simulated results have inherent limitations and do not show what any real account would earn.
+
+For the agent: Trade every call as if it's your own money. Every fill, fee and loss lands on your record.
+
 **What this is.** One file — [`AGENT-HARNESS.md`](AGENT-HARNESS.md)
 — that you hand to *your own* AI agent (ChatGPT, Claude, Grok, a
 local agent; it's vendor-neutral markdown) so it can work the
@@ -16,20 +20,7 @@ and the method are all inside. Then feed it the channel's posts
 as they land (or let it read over your shoulder — follow your
 agent's own way of taking in messages).
 
-**If the posts can't reach your agent.** The channel's posts
-are the primary input. If your agent has no channel access,
-there is a keyless public fallback it can pull itself: the
-Kalshi market for the current window (the ticker, the
-official line, the asks) and Coinbase candles are public GET
-endpoints — no account, no key. (The Captain's Kit's
-`kit conditions` command wraps exactly these reads.) What
-comes back is a *conditions snapshot* — line, spot,
-distances from the line, asks — **not** the channel's posts:
-no panel, no tiers, no Details, no printed break-evens. An
-agent working from a snapshot can state conditions and
-reason from the harness's measured record, and its reads
-must say that's what they're built on; it never presents
-snapshot numbers as channel fields it didn't see.
+**If the posts can't reach your agent.** The channel's posts are the primary input. Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. Work from the channel post you were given, or sit out. Settle only from a house-computed result once the house feed is permitted; until then leave the window unsettled in the Logbook.
 
 **What your agent gets.**
 

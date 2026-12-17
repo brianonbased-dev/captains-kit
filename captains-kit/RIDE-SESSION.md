@@ -76,7 +76,7 @@ The agent, in order, out loud:
 1. **Loads the kit** — states the load token family check passed (kit doctor), or stops and
    says what's stale. No session on a stale kit.
 2. **Verifies the feeds** — poster archive current (latest snapshot/post timestamp), Live
-   Window panel reachable, `kit conditions` answering on both assets, paper engine's book
+   Window panel reachable, Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. Work from the channel post you were given, or sit out. Settle only from a house-computed result once the house feed is permitted; until then leave the window unsettled in the Logbook. paper engine's book
    open and settled through the last window. Each check is pass/fail, spoken plainly.
 3. **States readiness and blind spots** — what's live, what's missing, and what that means
    for this session, as sayable statements: e.g. "charts tar isn't in yet, so my visual
