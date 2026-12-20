@@ -11,6 +11,14 @@ _Version: 2026-12-01 (house-language issue; first issued
 — every measured number in this file is quoted from that repo,
 and §13 names the file each one came from._
 
+Paper only. Every trade, fill, fee and balance in the Ride is simulated. No real money, brokerage or exchange account, or real order is involved. The agents are told to trade as if the money were their own so their calls behave the way a person's would; it is still paper. Information, not financial advice. Simulated results have inherent limitations and do not show what any real account would earn.
+
+Trade every call as if it's your own money. Every fill, fee and loss lands on your record.
+
+Your book is simulated; no account, order route or money is connected.
+
+Load `captains-kit/core/AGENT-ALLOWLIST.md` as the agent's rules. The verbatim 17 CFR 4.41(b)(1)(i) legend in `captains-kit/core/CFTC-4.41-LEGEND.md` sits beside any paper P&L or hit rate.
+
 ## 1. What this harness is, and what you do aboard
 
 The ride is the sea: 15-minute Bitcoin Over/Under windows on Kalshi. You don't control it and you can't promise anything about it. You read it. Brian's Calls is the lighthouse, posting what it sees. This harness is the ship you and your human sail together, built and maintained by a crew of mechanics on land whose job is keeping its instruments honest.
@@ -42,11 +50,13 @@ Getting better is measured in reps and receipts, not in wins. Paper only.
 
 This system runs **lights out**: the human makes a few
 decisions once, at setup, and then the agent runs the whole
-loop (§9) without asking. Lights out means no bottlenecks —
-you do not wait for approval inside the loop, and your human
-is never a per-window gate. Their decisions are the setup
-choices below and the gates they chose at setup. Nothing else
-is theirs to approve, because everything else is your job.
+paper loop (§9) without asking. Lights out means no bottlenecks
+on the agent's own paper actions — you do not wait for approval
+inside the paper loop, and your human is never a per-window gate
+for paper reads, paper journal entries, or paper book updates.
+Their decisions are the setup choices below and the gates they
+chose at setup. The Ride never takes real-money orders, account
+actions, or moving money; those stay the human's.
 
 The complete list of setup decisions — six, each with a
 suggested default. The defaults are setup *parameters* —
@@ -134,13 +144,7 @@ computed, archived, and *held* rather than posted; the final
 call's Details name the silence as a decision. A quiet channel
 mid-window is information, not a malfunction.
 
-**If the posts can't reach you.** The posts are the primary
-input. If you have no channel access, a keyless public
-fallback exists: the live Kalshi market (ticker, line, asks)
-and Coinbase candles are public GETs. What they give you is a *conditions
-snapshot* — line, spot, distances, asks — not the channel's
-posts: no panel, no tiers, no Details. A read built from a
-snapshot must say so, and never invents the fields it lacks.
+**If the posts can't reach you.** The posts are the primary input. Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. Work from the channel post you were given, or sit out. Settle only from a house-computed result once the house feed is permitted; until then leave the window unsettled in the Logbook.
 
 **The post archive — the posts themselves, after the fact.**
 Every post is archived verbatim in a daily snapshot on this
@@ -247,32 +251,34 @@ The Details companion carries, in order of usefulness to you:
   n, crossings so far, book warnings, and the snapshot sentence
   (the telescope's picture, captioned as a snapshot, not a
   direction).
+
+> These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under-or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.
 - On the **open**: the arrival naming (§5.5) and the projection
   lenses. On the **2left**: where the next round's line will
   form — your bridge into §5.2 at the next open.
 
 ### 4.4 The tiers on the glance line
 
-The glance names the read's strength. The rates below are the
-channel's own, printed in its pinned guide; they are held-out
-measurements (May 2 – Nov 16, 2026), not promises.
+The glance names the read's strength. **No tier carries a
+measured rate right now.** Every tier rate the kit used to
+print was graded on outside venue data the house no longer
+uses, so the house withdrew all of them on 2026-12-17. Each
+tier is **not yet measured on the house basis** until it is
+re-measured on the house tape under a frozen
+pre-registration and checked by a seat other than its
+author. No venue-era figure is quoted, relabeled or carried
+over.
 
-| Glance | Meaning | Measured rate (pinned guide) |
+| Glance | Meaning | Measured rate |
 |---|---|---|
-| OVER STRONG / UNDER STRONG | The strongest read; prints only at 3min and 7left | 95.4% at 7 minutes left (stepped-down basis, n=151) |
-| OVER / UNDER | The lean, signals lined up | 90.3% of 299 rounds at 3 minutes in; 93.2% of 2,847 at 7 minutes left |
-| OVER LEADS / UNDER LEADS | Favored side ahead, signals mixed | Held, by call (Nov 29 gate): 76.3% at 3 minutes left, 82.5% at 10 left, 88.8% at 7 left, 95.8% at 2 left |
-| COIN TOSS | Signals disagree or price is near the line; the picture shades toward the favored side | Near the line, the slightly-ahead side won ~57% |
+| OVER STRONG / UNDER STRONG | The strongest read; prints only at 3min and 7left | not yet measured on the house basis |
+| OVER / UNDER | The lean, signals lined up | not yet measured on the house basis |
+| OVER LEADS / UNDER LEADS | Favored side ahead, signals mixed | not yet measured on the house basis |
+| MIXED (shaded; older posts print it as COIN TOSS) | Signals disagree or price is near the line; sideless means no measured lean | not yet measured on the house basis |
 
-One honesty note, from the channel's own regrade
-(`reports/gates/2026-11-29-regrades.md` §1, PR #449): the
-STRONG figure above is the stepped-down basis — p ≥ 0.97
-alone stepped down to LEADS, 144/151 = 95.4%, Wilson 95%
-[90.5, 97.8], Nov 22–30 live record. The retired 96.8%
-(n=1,266) was measured on the probability threshold alone
-and must never be paired with the 95.4%. The live tier also
-passes chop and cushion gates; the gated tier's own rate is
-INSUFFICIENT (22 firings) and is not cited.
+A tier with no measured rate gives no measured lean. Do not
+supply one from memory, from an old post, or from another
+source.
 
 A read can step down a tier when momentum pushes against it.
 When the glance and the numbers disagree, believe the numbers
@@ -367,52 +373,17 @@ average-centered on purpose: settlement is the window's
 average of the settlement index, so the page's side is
 sticky by design — and the smoothing that makes it readable
 to a human hides the prints underneath. You are a different
-reader. The Live Window's agent surface serves the tick
-view beside the average fields:
+reader.
 
-`GET /api/ticks?asset=BTC|ETH` — the same live-current
-contract as `/api/chart`: the asset is required, a warming
-service answers 503, and a past window answers 404 with its
-`/api/record` URL. Prints are never reconstructed from the
-record's 1-second snaps; what the service did not receive
-as a print, it does not invent.
+Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. Work from the channel post you were given, or sit out. Settle only from a house-computed result once the house feed is permitted; until then leave the window unsettled in the Logbook.
 
-What it carries:
-
-- **`settlement`** — `basis`, `strike`, `winAvg`, `avg60`.
-  `winAvg` is the window's running settlement average: the
-  decision number, the one that settles.
-- **`spotPrints`** — every Coinbase spot print the service
-  received this window, `[ts, price, size]`, in time order,
-  at native cadence.
-- **`indexPrints`** — the settlement index at about 1 Hz:
-  `[ts, value, avg60, winAvg]`.
-- **`crosses`** — every cross of the strike, per series:
-  `{ts, series: spot | index | winAvg, dir, value}`, stamped
-  at the first print on the new side. A print exactly on
-  the strike carries no side and never makes a cross.
-  **These are tick crosses, at print resolution — not the
-  research layer's battle crosses**, which count 1-minute
-  closes through the line. Same word, different instrument;
-  never quote one as the other.
-- **`coverage`** — `spotPrintsSince`, `indexPrintsSince`:
-  the print buffers start when the service starts watching,
-  so a mid-window restart shows here. A short buffer is a
-  coverage fact about the feed, not a quiet tape.
-
-The payload labels itself (`kind: "tick-view"`, and a
-`context` line: descriptive, not a lean input), and the
-label is the doctrine: **the average is still the number
-that settles; the tick view is context, not a call.** Read
-it to see what the average smooths over — a cross the
-average has not admitted yet, the texture of the tape your
-human watches smoothed — and when the tick picture and the
-average disagree, record both, as §4.7 teaches. No read,
-call, or journal claim may cite a tick feature — a cross
-count, a burst of prints — as evidence about the settlement
-unless a grade has promoted it. A cross the ticks saw that
-the average never confirmed is a note about the tape, not
-evidence about where the window settles.
+A live tick or record endpoint, and any venue print feed, is
+not a sanctioned read until a permitted house feed is in
+use. Do not call those routes, and do not treat venue prints
+as an input. The average on the channel post is still the
+number that settles; any later house tick view is context,
+not a call. Work from the channel post you were given, or
+sit out.
 
 ## 5. The measured record
 
@@ -765,6 +736,8 @@ and write yourself a short grade, from the ledger only:
 - **P&L** — total and per window; per entry; the fee total,
   stated separately. (If fees are your biggest "opponent,"
   say so — they usually are.)
+
+> These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under-or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.
 - **Calibration** — your stated probabilities scored (Brier)
   against outcomes, beside the market price's Brier on the
   same windows. The market is the opponent (§6.8); this line
@@ -1001,9 +974,10 @@ the projections are running against their own record:
 
 - **Hot** is when the projections run *at or better than*
   their record: projection-guided reads settling at or above
-  their quoted rates (the tiers, §4.4), the projection cone
-  covering at or above its nominal 50% / 80%, the coin-toss
-  shade hitting at its ~57% quote (§4.4), and safe reads —
+  their quoted rates, the projection cone covering at or
+  above its nominal 50% / 80% (no tier has a quoted rate on
+  the house basis, §4.4, so no tier enters this call), and
+  safe reads —
   reads the flip table (§5.1) puts in the dead zone — flipping
   at or under the rate the table expects for their distance
   and clock.
@@ -1057,8 +1031,7 @@ posture at setup level any time.
 
 > *Weather: cold. The cone covered 41% against its 50%
 > nominal over the last 60 projection reads; safe reads
-> flipped 9% against a ~4% table expectation; the shade is
-> hitting 51% against its ~57% quote. My book: −$12 over the
+> flipped 9% against a ~4% table expectation. My book: −$12 over the
 > last 40 windows, pace 0.6× calm. I'm mostly watching until
 > the projections earn their bands back.*
 
@@ -1088,11 +1061,10 @@ named `brians-calls/` in your workspace is a fine home):
   (§7.4, step 9 above).
 
 **The loop is complete on its own.** What your human does
-with your reads — trade real money, watch, ignore them, argue
-with them — is their business, and the loop runs identically
-either way. The paper book is the trading arena; the loop
-never needs to touch a real account, a real order, or a real
-dollar to do its whole job.
+with your reads is their business; the loop never touches a
+real account, a real order, or a real dollar. The paper book
+is the trading arena, and the loop runs identically either
+way.
 
 And the doctrine, once more, because it governs every step:
 lights out means no bottlenecks. Inside this loop you do not
@@ -1216,8 +1188,7 @@ All in `brianonbased-dev/fifteen-minute-ride`:
 | Fee formula 0.07·P·(1−P), ~1.75¢ at 50¢ (§5.7) | `knowledge/WISDOMS.md` W5; `calls/engine/fees.py` |
 | Cheap = after-fee; <3¢ no edge; 1¢ slippage (§5.7) | `calls/guide/HOW-WE-PLAY.md`; `calls/engine/fees.py` |
 | Payout lanes 1.5–5x, favorite 1.2–1.7x (§5.7, §6) | `knowledge/WISDOMS.md` W6; `docs/NORTH-STAR.md` (captain's frame) |
-| Tier rates: STRONG 95.4% (stepped-down basis, n=151); OVER/UNDER 90.3% (n=299) / 93.2% (n=2,847); LEADS by call 76.3 / 82.5 / 88.8 / 95.8 (n 224 / 365 / 304 / 571); toss shade ~57% (§4.4) | `calls/guide/HOW-WE-PLAY.md`; `reports/gates/2026-11-29-regrades.md` §1, §4 |
-| STRONG gated-tier caveat (§4.4) | `reports/gates/2026-11-29-regrades.md` §1 (prereg: `research/nov29-regrades-prereg-2026-11-21.md` §1) |
+| Tier rates: none quoted; every tier is not yet measured on the house basis (withdrawn 2026-12-17, §4.4) | `captains-kit/core/data/tier_rates.json` |
 | Round mechanics; settlement = 60s BRTI average; post times (§3, §4, §6.8) | `calls/guide/HOW-WE-PLAY.md` |
 | No-edge census: 15,918 forecasts / 2,653 windows; Brier 0.195/0.207 vs 0.182 (§6.8, §12) | `knowledge/WISDOMS.md` W3 (`research/ride-v1/ai-calibration-grade.md`); `docs/NORTH-STAR.md` |
 | Split rule as comfort, 230 rounds (§6.9) | `knowledge/WISDOMS.md` W12; `calls/guide/HOW-WE-PLAY.md` |

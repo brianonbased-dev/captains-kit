@@ -26,7 +26,7 @@ def main(argv=None):
     fl.add_argument("--basis", choices=["open", "line"], default="open", help="open: ETH grid vs the Coinbase window open (default); line: BTC table vs the Kalshi strike")
     s = sub.add_parser("seam"); s.add_argument("prev_close_pct", type=float); s.add_argument("--asset", default="pooled")
     tr = sub.add_parser("tier", help="tier rates with caveats; a row retired from print carries its label"); tr.add_argument("tier", nargs="?"); tr.add_argument("slot", nargs="?")
-    c = sub.add_parser("conditions"); c.add_argument("ticker", nargs="?", default="BTC")
+    c = sub.add_parser("conditions", help="switched off (2026-12-17): returns a notice and calls no endpoint"); c.add_argument("ticker", nargs="?", default="BTC")
     la = sub.add_parser("logbook-append"); la.add_argument("entry_json", help="JSON object, or - for stdin")
     lr = sub.add_parser("logbook-read"); lr.add_argument("--last", type=int, default=50)
     ma = sub.add_parser("mark-append", help="marker game (paper only): place or move a mark — JSON object, or - for stdin")

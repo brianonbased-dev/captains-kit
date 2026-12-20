@@ -13,6 +13,8 @@ _The habits successful discretionary traders describe, matched to what this mark
 | **Journal before settlement** | The Logbook enforces it by timestamp. | No measured link between journaling and P&L exists here. Its value is honest records. |
 | **Honest records** | 0 of 8,773 profit paths survived (1,946 testable, multiple-testing controlled). No forecasting arm beat the fair price across 15,918 forecasts. | A null result in this corpus, on these rules. It is not proof that no edge can ever exist. |
 
+> These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under-or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.
+
 ## Where the split figure comes from (230, 285, 971)
 _Data: `core/data/record.json` item `split_rule`. **Source: Papers paired regrade, not yet in repo.** It is Papers' `ITEM2-split.md` (sha256 `2feabde3…3907`), run 2026-11-21 against main `8ef4ab13` and cited by hash in PR #107. Joseph approved the channel's "230 rounds since Nov 4" wording on 2026-11-21 at 3:09 PM MST, and this kit does not change it._
 

@@ -5,7 +5,7 @@ _Implemented by `tools/captains_kit/logbook.py`. File: `<logbook_dir>/logbook.js
 ## Properties
 - **Append-only, hash-chained.** Each row carries `seq`, `written_at` (the tool's own UTC clock), `prev_hash` and `hash`. `logbook_read()` reports `chain_ok`. A hand edit breaks the chain at the edited row.
 - **Callers cannot set a timestamp.** Any entry that includes `written_at`, `hash`, `prev_hash` or `seq` is refused.
-- **Pre-settlement journal, enforced:** a `read` is refused at or after its `close_time`. Use the market's `close_time` from `conditions()`.
+- **Pre-settlement journal, enforced:** a `read` is refused at or after its `close_time`. Use the window's `close_time` from the channel post you were given.
 - **One position per window.** Extra `sit_out` reads (for example, at a later mark) are fine.
 - **Fees charged on every entry:** the order fee (Kalshi rounding) plus 1¢ per contract slippage.
 - **Stake:** if `contracts` is omitted, the tool uses floor(stake fraction × *current* bankroll ÷ price), with a minimum of 1.
@@ -26,8 +26,8 @@ _Implemented by `tools/captains_kit/logbook.py`. File: `<logbook_dir>/logbook.js
  "mindset_note":"I want this because the last window paid. Noting it.",
  "visual_note":"channel sat mid-range; lenses split"}   // harness §4.7: what the chart showed — or "no image reached me"
 
-// settle: at or after close_time; outcome from conditions().outcome (Kalshi result yes = over, no = under)
-{"type":"settle","ticker":"KXBTC15M-26DEC011215-15","outcome":"over","settle_source":"kalshi result"}
+// settle: at or after close_time; settle only from a house-computed result, labeled as not the contract's settlement. Leave the window unsettled until that house feed is permitted.
+{"type":"settle","ticker":"KXBTC15M-26DEC011215-15","outcome":"over","settle_source":"house-computed (PublicNode pools), not the contract's settlement"}
 
 // note: a free mindset note; marked post_settlement if written after close_time
 {"type":"note","text":"Boredom in the dead sit; skipped the 10left."}

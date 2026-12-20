@@ -17,7 +17,7 @@ _Source: `agent-harness/AGENT-HARNESS.md` §3–4 (main `de42816`); post layout 
 | `7left` | 7 min left | late read; STRONG prints here and at 3min |
 | `2left` | ~2 min left | last read; Details name where the next line forms |
 
-- **Estimated open.** The open can post *before* Kalshi's line lands. Its Details then say "Official line not posted yet", and the post is edited when the line arrives. An estimated open's numbers are not a line. `conditions()` reports `line_posted: false` in that state.
+- **Estimated open.** The open can post *before* Kalshi's line lands. Its Details then say "Official line not posted yet", and the post is edited when the line arrives. An estimated open's numbers are not a line.
 - **Dead sit.** When price parks on the line, mid calls can be held instead of posted. A quiet channel mid-window is information, not an outage.
 
 ## The panel, field by field
@@ -29,7 +29,7 @@ rsi   1m=56↗ 3m=59↗ 5m=54↗ 15m=55↗ 1h=59↗
 proj  1σ 60788–61129 · flip<60846
 ```
 - **Glance:** the side (`▲`/`▼`) plus the tier (`tiers-with-caveats.md`). A sideless `COIN TOSS` invents no side.
-- **`px`:** `d=` is spot minus line in dollars, the number settlement turns on. The flip grid keys on a *different* reference, distance from the Coinbase window **open** as a % of price. `conditions()` returns both.
+- **`px`:** `d=` is spot minus line in dollars, the number settlement turns on. The flip grid keys on a *different* reference, distance from the Coinbase window **open** as a % of price.
 - **`odds`:** `est=` is the engine's probability of Over, written in cents. `ask=` is the Kalshi ask per side. The panel never subtracts them. The after-fee comparison lives in Details (`fees-and-the-99c-trap.md`).
 - **`rsi`:** the telescope. It describes the tape and does not predict (`what-we-dont-know.md`). With the slope flag off, an arrow means RSI is above or below 50, not that RSI is rising.
 - **`proj`:** the 1σ band = spot ± σ₁ₘ × √(minutes left). It is a distance yardstick, not a forecast. `flip<X` means spot is above the line and the outcome flips if price finishes below X.

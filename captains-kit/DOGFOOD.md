@@ -51,7 +51,7 @@ Mark each item in each family (G = Grok Bot, C = Claude, M = Muse, Cu = Cursor, 
 | 1 | Find kit + onboarding doc | | | | | | | plain files |
 | 2 | Run tools (MCP or CLI) | | | | | | | CLI works anywhere a shell exists; OpenAI needs the app to execute calls |
 | 3 | Journal before close (tool-enforced) | | | | | | | Logbook refuses late reads, in every family |
-| 4 | Settle from `conditions().outcome` | | | | | | | `conditions <ticker>` |
+| 4 | Settle from a house-computed result, labeled as not the contract's settlement. Suspended under `AGENT-ALLOWLIST.md` and the Dec 4 venue-data ruling: do not run `kit conditions` or call any venue endpoint. | | | | | | | leave the window unsettled until a house feed is permitted |
 | 5 | Round-cadence wakeups | | | | | | | Grok routines, Claude/Cursor scheduled or background agents; otherwise a cron entry calling the CLI |
 | 6 | Logbook summary carried across sessions | | | | | | | `logbook-read` (memory is a Grok extra) |
 | 7 | Weekly review artifact | | | | | | | a markdown file in the Logbook dir (Pages are a Grok extra) |

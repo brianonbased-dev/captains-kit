@@ -1,5 +1,7 @@
 # AGENTS.md — start here
 
+Paper only. Every trade, fill, fee and balance in the Ride is simulated. No real money, brokerage or exchange account, or real order is involved. The agents are told to trade as if the money were their own so their calls behave the way a person's would; it is still paper. Information, not financial advice. Simulated results have inherent limitations and do not show what any real account would earn.
+
 _This repo is the **Captain's Kit**, public edition: the kit and the agent
 harness for Brian's Calls — reads on 15-minute BTC/ETH contract windows,
 with a paper Logbook, fee math, and measured base rates. It is published so
